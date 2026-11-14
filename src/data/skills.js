@@ -7,9 +7,9 @@ export const skillGroups = [
     title: 'Programming',
     hint: 'Languages',
     skills: [
-      { icon: '</>', name: 'HTML', level: 85, text: 'Semantic, accessible page structure.' },
-      { icon: 'CSS', name: 'CSS', level: 75, text: 'Responsive layouts with Flexbox and Grid.' },
-      { icon: 'JS', name: 'JavaScript', level: 40, text: 'DOM and interactivity. Still levelling up.' },
+      { icon: '</>', name: 'HTML', level: 95, text: 'Semantic, accessible page structure.' },
+      { icon: 'CSS', name: 'CSS', level: 90, text: 'Responsive layouts with Flexbox and Grid.' },
+      { icon: 'JS', name: 'JavaScript', level: 70, text: 'DOM and interactivity. Still levelling up.' },
       { icon: 'C#', name: 'C# / .NET', level: 60, text: 'Console, WPF, Web APIs and MVC.' },
     ],
   },
@@ -19,7 +19,6 @@ export const skillGroups = [
     skills: [
       { icon: 'SQL', name: 'SQL & Databases', level: 70, text: 'Relational design, ERDs and queries.' },
       { icon: '⚛', name: 'React & Tailwind', level: 30, text: 'Learning by building this portfolio.' },
-      { icon: 'API', name: 'API Design & Testing', level: 60, text: 'REST, role-based access, Swagger, xUnit.' },
       { icon: 'GIT', name: 'Git & CI', level: 55, text: 'Small commits and GitHub Actions builds.' },
     ],
   },

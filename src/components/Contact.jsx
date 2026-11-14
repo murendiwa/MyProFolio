@@ -130,7 +130,7 @@ export default function Contact() {
                   <p className={value}>
                     {
                       github
-                        .replace("https://github.com/murendiwa", "")
+                        .replace("https://github.com/murendiwa", "GitHub Murendiwa")
                         .split("/")[0]
                     }
                     /
