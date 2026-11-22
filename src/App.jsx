@@ -7,7 +7,6 @@ import Projects from './components/Projects'
 import RoadRail from './components/RoadRail'
 import Skills from './components/Skills'
 
-// Page order: Hero → About Me (+ Roadmap) → Projects → Skills → Contact
 export default function App() {
   return (
     <>

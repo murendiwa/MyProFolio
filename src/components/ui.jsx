@@ -1,6 +1,4 @@
-// Small building blocks shared by every section.
 
-// Centres content and keeps a safe side gutter, including on phones with a system bar.
 export function Container({ className = '', children }) {
   return (
     <div

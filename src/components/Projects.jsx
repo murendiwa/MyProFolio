@@ -1,15 +1,18 @@
-import { projects } from '../data/projects'
-import { site } from '../data/site'
-import { Container, Plate, SectionTitle } from './ui'
+import { projects } from "../data/projects";
+import { site } from "../data/site";
+import { Container, Plate, SectionTitle } from "./ui";
 
 function ProjectCard({ project }) {
-  const { title, context, status, description, tags, github, demo, image } = project
+  const { title, context, status, description, tags, github, demo, image } =
+    project;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border-4 border-ink bg-paper">
       <header className="relative bg-sign px-5 pt-4 pb-4 text-paper">
         <div className="flex items-start justify-between gap-3">
-          <p className="font-mono text-[11px] tracking-[0.16em] uppercase">{context}</p>
+          <p className="font-mono text-[11px] tracking-[0.16em] uppercase">
+            {context}
+          </p>
           <span className="border-2 border-ink bg-marker px-2 py-px font-display text-base leading-tight font-extrabold tracking-wider text-ink uppercase">
             {status}
           </span>
@@ -18,16 +21,27 @@ function ProjectCard({ project }) {
           <h3 className="font-display text-[44px] leading-none font-extrabold tracking-wide uppercase">
             {title}
           </h3>
-          <span aria-hidden="true" className="pb-1 font-display text-4xl leading-none">
+          <span
+            aria-hidden="true"
+            className="pb-1 font-display text-4xl leading-none"
+          >
             ➜
           </span>
         </div>
       </header>
 
-      {image && <img src={image} alt={`${title} screenshot`} className="aspect-video w-full object-cover" />}
+      {image && (
+        <img
+          src={image}
+          alt={`${title} screenshot`}
+          className="aspect-video w-full object-cover"
+        />
+      )}
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="mb-5 text-[16px] leading-relaxed text-ink-soft">{description}</p>
+        <p className="mb-5 text-[16px] leading-relaxed text-ink-soft">
+          {description}
+        </p>
         <ul className="mb-5 flex flex-wrap gap-1.5">
           {tags.map((t) => (
             <Plate key={t}>{t}</Plate>
@@ -60,7 +74,7 @@ function ProjectCard({ project }) {
         )}
       </div>
     </article>
-  )
+  );
 }
 
 export default function Projects() {
@@ -87,5 +101,5 @@ export default function Projects() {
         </p>
       </Container>
     </section>
-  )
+  );
 }
