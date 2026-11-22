@@ -1,12 +1,6 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
-/* ---------------------------------------------------------------
-   Layout concept: the whole page is the road from Limpopo to
-   Pretoria. Content sits on freeway-style signs (SA green, white
-   border), with yellow route markers and a scroll-linked "car"
-   on the road running down the left edge.
-   --------------------------------------------------------------- */
 @theme {
   --color-asphalt: #202427;
   --color-concrete: #dfe2de;

@@ -1,6 +1,3 @@
-// Three cards, four skills each. `level` is 0–100 and drives the bar and the label
-// (Learning / Growing / Solid / Strong). Be honest with it: the bars are a
-// conversation starter, not a score.
 
 export const skillGroups = [
   {
@@ -17,9 +14,9 @@ export const skillGroups = [
     title: 'Build & Data',
     hint: 'Tools',
     skills: [
-      { icon: 'SQL', name: 'SQL & Databases', level: 70, text: 'Relational design, ERDs and queries.' },
+      { icon: 'SQL', name: 'SQL & Databases', level: 65, text: 'Relational design, ERDs and queries.' },
       { icon: '⚛', name: 'React & Tailwind', level: 30, text: 'Learning by building this portfolio.' },
-      { icon: 'GIT', name: 'Git & CI', level: 55, text: 'Small commits and GitHub Actions builds.' },
+      { icon: 'GIT', name: 'Git & CI', level: 70, text: 'Very well equiped with the knowledge of Git and GitHub' },
     ],
   },
   {
@@ -28,7 +25,6 @@ export const skillGroups = [
     skills: [
       { icon: 'SYS', name: 'Systems Analysis', level: 80, text: 'Requirements turned into models and designs.' },
       { icon: 'SEC', name: 'Info Security', level: 50, text: 'Auth, hashed passwords, thinking like an attacker.' },
-      { icon: 'UX', name: 'HCI & UX', level: 55, text: 'Usability and designing for real people.' },
       { icon: 'PM', name: 'IT Project Mgmt', level: 50, text: 'Scoping, planning and delivering in phases.' },
     ],
   },

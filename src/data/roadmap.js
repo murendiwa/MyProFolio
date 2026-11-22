@@ -31,7 +31,7 @@ export const roadmap = [
   {
     Stage: 'COLLEGE',
     title:'Rosebank College',
-    text: 'Started my second year of Software Development at Rosebank College. Learning databases, systems design and security by making real things.',
+    text: 'Started my first year of Software Development at Rosebank College. Learning Java, Database, systems design and security by making real things.',
     obstacle: 'hump',
   },
 
@@ -39,7 +39,7 @@ export const roadmap = [
     stage: 'YEAR 1',
     title: 'First lines of code',
     text: 'Programming fundamentals and the web basics. I found out that I understand things best when I build them.',
-    tags: ['HTML', 'CSS', 'JavaScript'],
+    tags: ['Java', 'C#', 'JavaScript'],
     obstacle: 'detour',
   },
   {

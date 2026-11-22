@@ -11,17 +11,16 @@ export const site = {
 
   // Phrases for the typing effect in the hero
   typing: [
-    'Building the future...',
-    'From Tshiozwi to the top.',
+    'Building the future, one line at a time',
+    'From 0 to 1.',
     'Code. Music. Life.',
-    'Second year. First in line.',
+    'Wake up, Code, Sleep, Repeat .',
   ],
 
   contact: {
     email: 'murendiwamatari@gmail.com',
     github: 'https://github.com/murendiwa',
-    // TODO: paste your real profile link, e.g. https://www.linkedin.com/in/your-handle
-    linkedin: 'https://www.linkedin.com/',
+    linkedin: 'https://www.linkedin.com/in/murendiwa-matari-bb0b92385/',
   },
 }
 

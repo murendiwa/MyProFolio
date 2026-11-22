@@ -1,4 +1,5 @@
 /* Fonts are bundled from npm (@fontsource), so they work offline and need no Google Fonts request. */
+/*Claide Helped me find these fonts */
 
 @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap;
   src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
