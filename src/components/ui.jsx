@@ -10,10 +10,11 @@ export function Container({ className = '', children }) {
 }
 
 // A freeway-style sign: green panel with a white inner border.
-export function Sign({ as: Tag = 'div', tone = 'sign', className = '', children }) {
+export function Sign({ as: Tag = 'div', tone = 'sign', className = '', children, ...rest }) {
   const bg = tone === 'service' ? 'bg-service' : 'bg-sign'
   return (
     <Tag
+      {...rest}
       className={`relative rounded-xl text-paper ${bg} before:pointer-events-none before:absolute before:inset-2 before:rounded-lg before:border-2 before:border-paper/90 before:content-[''] ${className}`}
     >
       <div className="relative">{children}</div>
