@@ -1,0 +1,183 @@
+import gsap from 'gsap'
+import type { AgentId } from '../agents/agents'
+import { applyEvent, initialStates, type AgentStates } from '../events/agentState'
+import type { BuildEvent } from '../events/types'
+import { createReveal, restore, stylesFor, typedEdge, type Reveal, type RevealKind } from './reveal'
+
+/**
+ * A score is a GSAP timeline plus the notes needed to draw the cursors at any moment.
+ *
+ * GSAP only ever tweens plain numbers (how far along a move is). Where a cursor really
+ * is gets worked out on every frame from the live page, so cursors stay attached to
+ * their targets while the visitor scrolls or resizes. Nothing depends on the previous
+ * frame, which is what lets the same score run backwards or follow the scrollbar.
+ */
+
+/**
+ * A point on the screen (fractions of the viewport), on an element (fractions of its
+ * box), or the insertion point of text that is being typed.
+ */
+export type Anchor = { x: number; y: number; el?: Element } | { typing: Reveal }
+
+interface Move {
+  from: Anchor
+  to: Anchor
+  /** sideways bow of the path, as a fraction of its length, so travel is not ruler-straight */
+  bend: number
+  p: number
+}
+
+/** The outline an agent draws around what it is working on. */
+export type FrameStyle = 'drag' | 'caret' | 'fit'
+
+interface Frame {
+  el: Element
+  style: FrameStyle
+  typing?: Reveal
+  grow: number
+  alpha: number
+}
+
+interface Track {
+  moves: Move[]
+  frames: Frame[]
+  alpha: number
+}
+
+export interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
+  alpha: number
+}
+
+export interface Pose {
+  x: number
+  y: number
+  alpha: number
+  frame: Box | null
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+function locate(anchor: Anchor) {
+  if ('typing' in anchor) {
+    const edge = typedEdge(anchor.typing)
+    return { x: edge.x + 4, y: lerp(edge.top, edge.bottom, 0.8) }
+  }
+  const { x, y, el } = anchor
+  if (!el) return { x: x * window.innerWidth, y: y * window.innerHeight }
+  const box = el.getBoundingClientRect()
+  return { x: box.left + x * box.width, y: box.top + y * box.height }
+}
+
+function boxOf({ el, style, typing, grow, alpha }: Frame): Box {
+  if (typing) {
+    const edge = typedEdge(typing)
+    return { x: edge.x + 1, y: edge.top, width: 0, height: edge.bottom - edge.top, alpha }
+  }
+  const r = el.getBoundingClientRect()
+  // 'fit' starts loose around the element and tightens; the others are pulled out by the cursor
+  const pad = style === 'fit' ? 6 + 18 * (1 - grow) : 6
+  return {
+    x: r.left - pad,
+    y: r.top - pad,
+    width: style === 'fit' ? r.width + pad * 2 : r.width * grow + pad * 2,
+    height: style === 'drag' ? r.height * grow + pad * 2 : r.height + pad * 2,
+    alpha: alpha * Math.min(1, grow * 6),
+  }
+}
+
+export class Score {
+  readonly timeline = gsap.timeline({ paused: true })
+  private tracks: Record<AgentId, Track>
+  readonly reveals: Reveal[] = []
+  private events: { at: number; event: BuildEvent }[] = []
+
+  constructor(start: Record<AgentId, Anchor>) {
+    const track = (at: Anchor): Track => ({
+      moves: [{ from: at, to: at, bend: 0, p: 1 }],
+      frames: [],
+      alpha: 1,
+    })
+    this.tracks = {
+      architect: track(start.architect),
+      storyteller: track(start.storyteller),
+      artisan: track(start.artisan),
+    }
+  }
+
+  /** Send a cursor from wherever its last move ended. Returns the time it arrives. */
+  move(agent: AgentId, to: Anchor, at: number, duration: number, { bend = 0.12, ease = 'power3.inOut' } = {}) {
+    const { moves } = this.tracks[agent]
+    const move: Move = { from: moves[moves.length - 1].to, to, bend, p: 0 }
+    moves.push(move)
+    this.timeline.to(move, { p: 1, duration, ease }, at)
+    return at + duration
+  }
+
+  /** Draw an outline around an element, then let it fade once the work there is done. */
+  frame(agent: AgentId, el: Element, style: FrameStyle, at: number, duration: number, ease = 'power2.inOut', typing?: Reveal) {
+    const frame: Frame = { el, style, typing, grow: 0, alpha: 1 }
+    this.tracks[agent].frames.push(frame)
+    this.timeline.to(frame, { grow: 1, duration, ease }, at)
+    this.timeline.to(frame, { alpha: 0, duration: 0.4 }, at + duration + 0.25)
+  }
+
+  /** Register something to build. It stays unbuilt from the start of the score until `build` runs. */
+  addReveal(el: HTMLElement, kind: RevealKind) {
+    const reveal = createReveal(el, kind)
+    this.reveals.push(reveal)
+    return reveal
+  }
+
+  build(reveal: Reveal, at: number, duration: number, ease = 'power2.inOut') {
+    this.timeline.to(reveal, { p: 1, duration, ease }, at)
+  }
+
+  /** Works out all page styles first, then writes them, to keep layout to once a frame. */
+  paint() {
+    const styles = this.reveals.flatMap(stylesFor)
+    for (const [el, style] of styles) Object.assign(el.style, style)
+  }
+
+  /** Puts the page back to exactly how React rendered it. */
+  restore() {
+    this.reveals.forEach(restore)
+  }
+
+  fade(agent: AgentId, alpha: number, at: number, duration = 0.3) {
+    this.timeline.to(this.tracks[agent], { alpha, duration }, at)
+  }
+
+  emit(event: BuildEvent, at: number) {
+    this.events.push({ at, event })
+    this.events.sort((a, b) => a.at - b.at)
+  }
+
+  pose(agent: AgentId): Pose {
+    const { moves, frames, alpha } = this.tracks[agent]
+    const move = moves.findLast((m) => m.p > 0) ?? moves[0]
+    const a = locate(move.from)
+    const b = locate(move.to)
+    const bow = Math.sin(Math.PI * move.p) * move.bend
+    const frame = frames.findLast((f) => f.grow > 0)
+    return {
+      x: lerp(a.x, b.x, move.p) + (b.y - a.y) * bow,
+      y: lerp(a.y, b.y, move.p) - (b.x - a.x) * bow,
+      alpha,
+      frame: frame && frame.alpha > 0 ? boxOf(frame) : null,
+    }
+  }
+
+  /** How many events have happened by now. Changes only when a label needs to. */
+  eventCount() {
+    const now = this.timeline.time()
+    return this.events.filter((e) => e.at <= now).length
+  }
+
+  statesAfter(count: number): AgentStates {
+    return this.events.slice(0, count).reduce((s, e) => applyEvent(s, e.event), initialStates)
+  }
+}

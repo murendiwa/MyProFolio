@@ -10,11 +10,13 @@ type Exit = 'initiate' | 'skip'
 const EXIT_MS: Record<Exit, number> = { initiate: 900, skip: 250 }
 
 interface WelcomeScreenProps {
+  /** Called the moment the visitor initiates, while this screen still covers the page. */
+  onInitiate: () => void
   /** Called once the screen is gone, whichever way the visitor left. */
   onDone: () => void
 }
 
-export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
+export default function WelcomeScreen({ onInitiate, onDone }: WelcomeScreenProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [exit, setExit] = useState<Exit | null>(null)
 
@@ -84,7 +86,11 @@ export default function WelcomeScreen({ onDone }: WelcomeScreenProps) {
           <div className="mt-7 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => leave('initiate')}
+              onClick={() => {
+                if (exit) return
+                leave('initiate')
+                onInitiate()
+              }}
               className="cursor-pointer rounded-md border-2 border-marker bg-marker px-6 py-2.5 font-display text-xl font-bold tracking-wider text-ink uppercase hover:border-paper hover:bg-paper"
             >
               Initiate build

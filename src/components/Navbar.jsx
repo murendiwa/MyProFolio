@@ -16,7 +16,7 @@ export default function Navbar() {
           <a href="#home" aria-label={`${site.name} — top of page`}>
             <Shield className="text-2xl">{site.logo.replace('.', '')}</Shield>
           </a>
-          <ul className="flex items-center gap-0.5 sm:gap-2">
+          <ul data-build="nav" className="flex items-center gap-0.5 sm:gap-2">
             {links.map((l) => (
               <li key={l.id}>
                 <a
