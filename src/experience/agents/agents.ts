@@ -15,3 +15,6 @@ export const agents: readonly Agent[] = [
   { id: 'storyteller', name: 'The Storyteller', role: 'Words and story', color: 'var(--color-storyteller)' },
   { id: 'artisan', name: 'The Artisan', role: 'Visuals and finish', color: 'var(--color-sign)' },
 ]
+
+/** Structure, then words, then finish: the order they always work in. */
+export const agentOrder: readonly AgentId[] = agents.map((agent) => agent.id)
