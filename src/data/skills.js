@@ -16,7 +16,7 @@ export const skillGroups = [
     skills: [
       { icon: 'SQL', name: 'SQL & Databases', level: 65, text: 'Relational design, ERDs and queries.' },
       { icon: '⚛', name: 'React & Tailwind', level: 30, text: 'Learning by building this portfolio.' },
-      { icon: 'GIT', name: 'Git & CI', level: 70, text: 'Very well equiped with the knowledge of Git and GitHub' },
+      { icon: 'GIT', name: 'Git & CI', level: 70, text: 'Very well equipped with the knowledge of Git and GitHub' },
     ],
   },
   {
