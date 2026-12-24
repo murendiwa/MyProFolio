@@ -1,3 +1,4 @@
+import goodLuckSign from '../assets/sign-good-luck.webp'
 import { roadmap } from '../data/roadmap'
 import { Plate } from './ui'
 
@@ -152,6 +153,17 @@ export default function Roadmap() {
                       <Plate key={t}>{t}</Plate>
                     ))}
                   </ul>
+                )}
+                {/* the road ahead is unknown, so it ends on a sign */}
+                {last && (
+                  <img
+                    src={goodLuckSign}
+                    alt="Road sign with tangled arrows that reads Good luck"
+                    width="630"
+                    height="740"
+                    loading="lazy"
+                    className="mt-6 w-32 rotate-3 sm:w-40"
+                  />
                 )}
               </div>
             </li>

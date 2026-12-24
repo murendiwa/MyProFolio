@@ -18,7 +18,7 @@ function ProjectCard({ project }) {
           </span>
         </div>
         <div className="mt-1 flex items-end justify-between gap-3">
-          <h3 className="font-display text-[44px] leading-none font-extrabold tracking-wide uppercase">
+          <h3 className="font-display text-[clamp(34px,12vw,44px)] leading-none font-extrabold tracking-wide uppercase">
             {title}
           </h3>
           <span

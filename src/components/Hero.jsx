@@ -1,4 +1,4 @@
-import profile from '../assets/profile.jpg'
+import profile from '../assets/profile.webp'
 import { site } from '../data/site'
 import { useRotate } from '../hooks/useRotate'
 import { Container, Shield, Sign } from './ui'
@@ -10,7 +10,7 @@ export default function Hero() {
     <section id="home" className="pt-10 pb-6 sm:pt-14">
       <Container>
         <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_340px]">
-          <Sign className="p-6 sm:p-10">
+          <Sign className="p-6 max-[359px]:p-4 sm:p-10">
             <div className="mb-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-[0.16em] uppercase">
               <Shield>N1</Shield>
               <span>Limpopo → {site.city.replace(', ZA', '')}</span>
