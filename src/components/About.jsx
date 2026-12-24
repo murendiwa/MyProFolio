@@ -1,3 +1,4 @@
+import sleepingSign from "../assets/sign-sleeping-red.webp";
 import { site } from "../data/site";
 import Roadmap from "./Roadmap";
 import { Container, SectionTitle, Sign } from "./ui";
@@ -28,11 +29,21 @@ export default function About() {
               Growing up there meant finding my own way, making do with what I
               had and figuring things out as I went. That habit never left me.
             </p>
-            <p>
-              <strong>Im a big music lover.</strong> Especially those late-night
-              listening session hits different. Good beats in my ears and a mind
-              that always wants to build something.
-            </p>
+            <div className="flex items-center gap-5 sm:gap-7">
+              <p className="min-w-0 flex-1">
+                <strong>I'm a big music lover.</strong> Especially those
+                late-night listening sessions hit different. Good beats in my
+                ears and a mind that always wants to build something.
+              </p>
+              <img
+                src={sleepingSign}
+                alt="Road sign of a stick figure fast asleep"
+                width="670"
+                height="619"
+                loading="lazy"
+                className="w-28 shrink-0 -rotate-6 sm:w-40"
+              />
+            </div>
             <p>
               Somewhere between the beats and the books, code became the way I
               build. Today I'm a{" "}

@@ -1,6 +1,6 @@
 # MRY — Portfolio
 
-React + Tailwind CSS (v4) + Vite. Styled after the original HTML demo.
+React + Tailwind CSS (v4) + Vite. New code in `src/experience/` is TypeScript.
 
 ## Run it
 
@@ -8,6 +8,8 @@ React + Tailwind CSS (v4) + Vite. Styled after the original HTML demo.
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build in /dist
+npm run preview  # serve /dist locally (opening the file directly will not work)
+npm run typecheck
 ```
 
 ## Where to change things
@@ -20,8 +22,8 @@ All your content lives in `src/data/`. You should rarely need to touch a compone
 | `roadmap.js` | The education roadmap inside About Me |
 | `projects.js` | Project cards. Add one object to add a project |
 | `skills.js` | Programming skills and core skills, with levels |
-| `src/assets/profile.jpg` | Your hero photo (swap the file, keep the name) |
-| `src/components/Background.jsx` | The page background, self-contained |
+| `src/assets/profile.webp` | Your hero photo (swap the file, keep the name) |
+| `src/experience/` | THE UNKNOWN intro: welcome screen and agents |
 
 ## To do before you publish
 

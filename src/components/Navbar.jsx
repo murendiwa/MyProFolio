@@ -3,7 +3,8 @@ import { useActiveSection } from '../hooks/useActiveSection'
 import { Container, Shield } from './ui'
 
 const links = [...nav, { id: 'contact', label: 'Contact' }]
-const ids = links.map((l) => l.id)
+// 'home' has no link of its own, but tracking it clears the highlight at the top
+const ids = ['home', ...links.map((l) => l.id)]
 
 export default function Navbar() {
   const active = useActiveSection(ids)
@@ -20,7 +21,7 @@ export default function Navbar() {
               <li key={l.id}>
                 <a
                   href={`#${l.id}`}
-                  className={`block px-2 py-1 font-display text-base font-semibold tracking-wider uppercase sm:px-3 sm:text-lg ${
+                  className={`block px-2 py-1 font-display text-base font-semibold tracking-wider uppercase max-[359px]:px-1 max-[359px]:text-sm max-[359px]:tracking-normal sm:px-3 sm:text-lg ${
                     active === l.id
                       ? 'text-marker underline decoration-2 underline-offset-8'
                       : 'text-paper/80 hover:text-paper'
