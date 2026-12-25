@@ -6,6 +6,8 @@ const links = [...nav, { id: 'contact', label: 'Contact' }]
 // 'home' has no link of its own, but tracking it clears the highlight at the top
 const ids = ['home', ...links.map((l) => l.id)]
 
+const logo = site.logo.replace('.', '')
+
 export default function Navbar() {
   const active = useActiveSection(ids)
 
@@ -13,8 +15,8 @@ export default function Navbar() {
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-50 border-b-4 border-marker bg-asphalt text-paper">
       <Container>
         <nav className="flex items-center justify-between gap-3 py-2.5" aria-label="Main">
-          <a href="#home" aria-label={`${site.name} — top of page`}>
-            <Shield className="text-2xl">{site.logo.replace('.', '')}</Shield>
+          <a href="#home" aria-label={`${logo}, top of page`}>
+            <Shield className="text-2xl">{logo}</Shield>
           </a>
           <ul data-build="nav" className="flex items-center gap-0.5 sm:gap-2">
             {links.map((l) => (

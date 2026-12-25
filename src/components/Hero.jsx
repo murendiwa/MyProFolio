@@ -65,6 +65,9 @@ export default function Hero() {
             <img
               src={profile}
               alt={`Portrait of ${site.name}`}
+              width="1200"
+              height="1600"
+              fetchPriority="high"
               className="min-h-80 w-full flex-1 object-cover object-[30%_20%]"
             />
             <figcaption className="grid grid-cols-3 border-t-4 border-ink bg-asphalt text-paper">

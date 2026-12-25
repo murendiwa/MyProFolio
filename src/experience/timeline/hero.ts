@@ -80,6 +80,7 @@ export function planHero(score: Score, compact: boolean) {
       let visuals = compact ? visit(score, firstVisual, t, 0.6) : firstVisual.run(t)
       if (!portraitBelow) visuals = visit(score, lightBoard, visuals + 0.2, 0.7)
       visuals = visit(score, polishActions, visuals + 0.2, 0.6)
+      score.emit({ type: 'agent.task_completed', agent: 'artisan', message: 'Visuals ready' }, visuals)
 
       return Math.max(words, visuals) + 0.3
     },
