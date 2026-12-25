@@ -25,6 +25,21 @@ html.stage-on {
   inset: 0;
 }
 
+/* Built like the site's freeway signs. */
+.completion {
+  position: absolute;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  width: fit-content;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 12px;
+  pointer-events: auto;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+
 /* Floats along the bottom edge, so it covers a strip and never a section. */
 .agent-panel {
   position: absolute;
