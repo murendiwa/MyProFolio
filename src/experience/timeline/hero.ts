@@ -44,13 +44,13 @@ export function planHero(score: Score, compact: boolean) {
     /** Returns when everyone is in position. */
     takePlaces(at: number) {
       const arrived = score.move('architect', buildNav.start, at, 1.1)
+      for (const agent of ['storyteller', 'artisan'] as const) {
+        score.emit({ type: 'agent.started', agent, message: 'Waiting for the layout' }, at + 0.2)
+      }
       if (compact) {
         score.fade('storyteller', 0, at)
         score.fade('artisan', 0, at)
         return arrived
-      }
-      for (const agent of ['storyteller', 'artisan'] as const) {
-        score.emit({ type: 'agent.started', agent, message: 'Waiting for the layout' }, at + 0.2)
       }
       score.move('storyteller', writeTitle.start, at + 0.1, 1.2)
       return score.move('artisan', firstVisual.start, at + 0.2, 1.2)

@@ -1,9 +1,12 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { initialStates } from '../events/agentState'
+import AgentPanel from '../panel/AgentPanel'
 import { runShow, type Finish } from '../timeline/runShow'
+import { noProgress } from '../timeline/score'
 import AgentMarker from './AgentMarker'
 import { agents, type AgentId } from './agents'
 import './stage.css'
@@ -11,6 +14,8 @@ import './stage.css'
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const COMPACT = '(max-width: 767px)'
+const ROOMY = '(min-width: 768px) and (min-height: 600px)' // space for the panel in full
+const PANEL_GAP = 12 // matches .agent-panel in stage.css
 
 interface AgentStageProps {
   /** False while the welcome screen is still lifting away in front of us. */
@@ -29,9 +34,12 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
   const skip = useRef<HTMLButtonElement>(null)
   const markers = useRef<Partial<Record<AgentId, HTMLDivElement | null>>>({})
   const frames = useRef<Partial<Record<AgentId, HTMLDivElement | null>>>({})
+  const panel = useRef<HTMLElement>(null)
   const finishShow = useRef<Finish>(() => {})
 
   const [states, setStates] = useState(initialStates)
+  const [progress, setProgress] = useState(noProgress)
+  const [startOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [introducing, setIntroducing] = useState(true)
   const [cue, setCue] = useState(false)
   const [ending, setEnding] = useState(false)
@@ -53,6 +61,9 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
         ghosts: ghosts.current,
         markers: markers.current,
         frames: frames.current,
+        // offsets, not the box: the panel's slide-in must not shift the layout maths
+        panelTop: () => (panel.current ? window.innerHeight - panel.current.offsetHeight - PANEL_GAP : null),
+        onProgress: setProgress,
         onStates: setStates,
         onVeil: setIntroducing,
         onCue: setCue,
@@ -123,7 +134,11 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
           />
         ))}
       </div>
-      <p className="stage-cue bg-asphalt font-display text-lg font-bold text-marker" role="status" data-on={cue || undefined}>
+      <p
+        className="stage-cue bg-asphalt font-display text-lg font-bold text-marker"
+        role="status"
+        data-on={cue || undefined}
+      >
         {cue && (
           <>
             Scroll to build
@@ -133,16 +148,19 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
           </>
         )}
       </p>
-      {!ending && (
-        <button
-          ref={skip}
-          type="button"
-          onClick={leave}
-          className="stage-skip cursor-pointer rounded-md border-2 border-paper bg-asphalt px-4 py-1.5 font-display text-lg font-bold tracking-wider text-paper uppercase hover:bg-paper hover:text-ink"
-        >
-          Skip build
-        </button>
-      )}
+      <AnimatePresence>
+        {!ending && (
+          <AgentPanel
+            key="panel"
+            ref={panel}
+            skipRef={skip}
+            states={states}
+            progress={progress}
+            startOpen={startOpen}
+            onSkip={leave}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

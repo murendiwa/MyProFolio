@@ -26,7 +26,7 @@ export interface Prepared {
 /** Reveals are created up front, so everything still to be built is hidden from the start. */
 export function prepare(score: Score, task: Task): Prepared {
   const { agent, el, message, gesture, duration } = task
-  const begin = (at: number) => score.emit({ type: 'agent.task_started', agent, message }, at)
+  const begin = (at: number) => score.begin(agent, message, at, duration)
 
   if (gesture === 'type') {
     const text = score.addReveal(el, 'type')

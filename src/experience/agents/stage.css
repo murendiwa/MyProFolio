@@ -25,10 +25,17 @@ html.stage-on {
   inset: 0;
 }
 
-.stage-skip {
+/* Floats along the bottom edge, so it covers a strip and never a section. */
+.agent-panel {
   position: absolute;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  max-width: 1160px;
+  margin-inline: auto;
+  border: 2px solid rgb(251 251 248 / 0.35);
+  border-radius: 10px;
+  overflow: hidden;
   pointer-events: auto;
 }
 
@@ -44,7 +51,7 @@ html.stage-on {
 .stage-cue {
   position: absolute;
   left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  bottom: 148px; /* above the open panel */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -69,8 +76,7 @@ html.stage-on {
 
 @media (max-width: 767px) {
   .stage-cue {
-    left: 16px;
-    transform: none;
+    bottom: 84px;
   }
 }
 

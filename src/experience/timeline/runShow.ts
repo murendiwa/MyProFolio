@@ -4,6 +4,7 @@ import { agentOrder, type AgentId } from '../agents/agents'
 import type { AgentStates } from '../events/agentState'
 import { scrollMap } from './scrollMap'
 import type { RevealKind } from './reveal'
+import { noProgress, type BuildProgress } from './score'
 import { createShow } from './show'
 
 /** How much scrolling the held part takes, in screen heights. */
@@ -25,6 +26,9 @@ interface RunOptions {
   ghosts: HTMLElement
   markers: Elements
   frames: Elements
+  /** top edge of the activity panel, or null while there is none */
+  panelTop: () => number | null
+  onProgress: (progress: BuildProgress) => void
   onStates: (states: AgentStates) => void
   onVeil: (covering: boolean) => void
   onCue: (show: boolean) => void
@@ -92,12 +96,14 @@ export function runShow(options: RunOptions): { finish: Finish } {
   }
 
   let events = -1
+  let progress = noProgress
   let covering = true
   let failed = false
 
   function draw() {
     try {
       // Read the page first, then write, so the browser lays out once per frame.
+      score.floor = Math.min(options.panelTop() ?? window.innerHeight, window.innerHeight)
       const poses = agentOrder.map((id) => ({ id, pose: score.pose(id), width: markers[id]?.offsetWidth ?? 0 }))
       const boxes = outlines.map(({ reveal, el }) => ({ el, p: reveal.p, box: reveal.p < 1 ? reveal.el.getBoundingClientRect() : null }))
       score.paint()
@@ -134,6 +140,11 @@ export function runShow(options: RunOptions): { finish: Finish } {
       if (count !== events) {
         events = count
         options.onStates(score.statesAfter(count))
+      }
+      const latest = score.progress()
+      if (agentOrder.some((id) => latest[id] !== progress[id]) || latest.overall !== progress.overall) {
+        progress = latest
+        options.onProgress(progress)
       }
       const nowCovering = show!.veil.alpha === 1
       if (nowCovering !== covering) {
@@ -181,7 +192,7 @@ export function runShow(options: RunOptions): { finish: Finish } {
 
     let cue = true
     options.onCue(true)
-    let timeAt = scrollMap(show, holdLength())
+    let timeAt = scrollMap(show, holdLength(), score.floor)
     const update = () => {
       const y = window.scrollY
       const target = timeAt(y)
@@ -198,7 +209,7 @@ export function runShow(options: RunOptions): { finish: Finish } {
       onUpdate: update,
       // the layout changed (a resize, a rotation): find everything again
       onRefresh: () => {
-        timeAt = scrollMap(show, holdLength())
+        timeAt = scrollMap(show, holdLength(), score.floor)
       },
     })
   }

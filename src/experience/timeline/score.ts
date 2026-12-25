@@ -44,6 +44,11 @@ interface Track {
   alpha: number
 }
 
+/** Whole percentages: each agent's share of its own work, and the build as a whole. */
+export type BuildProgress = Record<AgentId | 'overall', number>
+
+export const noProgress: BuildProgress = { architect: 0, storyteller: 0, artisan: 0, overall: 0 }
+
 export interface Box {
   x: number
   y: number
@@ -62,21 +67,21 @@ export interface Pose {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 /** Work taller than the screen, or not scrolled to yet: the cursor waits at the nearest edge. */
-function onScreen(y: number, el: Element) {
+function onScreen(y: number, el: Element, floor: number) {
   if (el.closest('header')) return y
-  // clear of the nav above, and of the Skip button below
-  return Math.min(window.innerHeight - 148, Math.max(76, y))
+  // clear of the nav above, and leaving room for the label above the panel
+  return Math.min(floor - 92, Math.max(76, y))
 }
 
-function locate(anchor: Anchor) {
+function locate(anchor: Anchor, floor: number) {
   if ('typing' in anchor) {
     const edge = typedEdge(anchor.typing)
-    return { x: edge.x + 4, y: onScreen(lerp(edge.top, edge.bottom, 0.8), anchor.typing.el) }
+    return { x: edge.x + 4, y: onScreen(lerp(edge.top, edge.bottom, 0.8), anchor.typing.el, floor) }
   }
   const { x, y, el } = anchor
   if (!el) return { x: x * window.innerWidth, y: y * window.innerHeight }
   const box = el.getBoundingClientRect()
-  return { x: box.left + x * box.width, y: onScreen(box.top + y * box.height, el) }
+  return { x: box.left + x * box.width, y: onScreen(box.top + y * box.height, el, floor) }
 }
 
 function boxOf({ el, style, typing, grow, alpha }: Frame): Box {
@@ -100,6 +105,9 @@ export class Score {
   readonly timeline = gsap.timeline({ paused: true })
   private tracks: Record<AgentId, Track>
   readonly reveals: Reveal[] = []
+  /** Where the usable screen ends: the top edge of the activity panel. */
+  floor = window.innerHeight
+  private work: { agent: AgentId; at: number; duration: number }[] = []
   private events: { at: number; event: BuildEvent }[] = []
 
   constructor(start: Record<AgentId, Anchor>) {
@@ -160,6 +168,25 @@ export class Score {
     this.timeline.to(this.tracks[agent], { alpha, duration }, at)
   }
 
+  /** An agent takes on a task: announced now, and counted towards its progress. */
+  begin(agent: AgentId, message: string, at: number, duration: number) {
+    this.emit({ type: 'agent.task_started', agent, message }, at)
+    this.work.push({ agent, at, duration })
+  }
+
+  /** Worked out from the playhead, like everything else, so it runs backwards too. */
+  progress(): BuildProgress {
+    const now = this.timeline.time()
+    const share = (work: typeof this.work) => {
+      const total = work.reduce((sum, w) => sum + w.duration, 0)
+      const done = work.reduce((sum, w) => sum + Math.min(w.duration, Math.max(0, now - w.at)), 0)
+      // floor, so 100 is only ever shown when everything is finished
+      return total > 0 ? Math.floor((done / total) * 100 + 1e-6) : 0
+    }
+    const of = (agent: AgentId) => share(this.work.filter((w) => w.agent === agent))
+    return { architect: of('architect'), storyteller: of('storyteller'), artisan: of('artisan'), overall: share(this.work) }
+  }
+
   emit(event: BuildEvent, at: number) {
     this.events.push({ at, event })
     this.events.sort((a, b) => a.at - b.at)
@@ -168,13 +195,17 @@ export class Score {
   pose(agent: AgentId): Pose {
     const { moves, frames, alpha } = this.tracks[agent]
     const move = moves.findLast((m) => m.p > 0) ?? moves[0]
-    const a = locate(move.from)
-    const b = locate(move.to)
+    const a = locate(move.from, this.floor)
+    const b = locate(move.to, this.floor)
     const bow = Math.sin(Math.PI * move.p) * move.bend
+    const y = lerp(a.y, b.y, move.p) - (b.x - a.x) * bow
+    // a curved path must not dip behind the panel; arrivals and exits may cross it
+    const onPage = (anchor: Anchor) => 'typing' in anchor || anchor.el !== undefined
+    const betweenElements = onPage(move.from) && onPage(move.to)
     const frame = frames.findLast((f) => f.grow > 0)
     return {
       x: lerp(a.x, b.x, move.p) + (b.y - a.y) * bow,
-      y: lerp(a.y, b.y, move.p) - (b.x - a.x) * bow,
+      y: betweenElements ? Math.min(y, this.floor - 92) : y,
       alpha,
       frame: frame && frame.alpha > 0 ? boxOf(frame) : null,
     }

@@ -10,11 +10,10 @@ const SHORTEST_BEAT = 60 // px
  *
  * While the hero is held, scrolling simply runs through it. After that the page moves
  * normally, and each beat starts as its element enters at the bottom of the screen and
- * ends once the element is comfortably in view.
+ * ends once the element is comfortably in view. `screen` is the height above the panel.
  */
-export function scrollMap({ hold, scrollFrom, holdUntil, scrollTo, beats }: Show, held: number) {
-  const screen = window.innerHeight
-  const furthest = document.documentElement.scrollHeight - screen - 2
+export function scrollMap({ hold, scrollFrom, holdUntil, scrollTo, beats }: Show, held: number, screen: number) {
+  const furthest = document.documentElement.scrollHeight - window.innerHeight - 2
   const holdBox = hold.getBoundingClientRect()
 
   /** Where an element will sit on the page, allowing for the held hero not having moved yet. */
