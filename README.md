@@ -24,6 +24,7 @@ All your content lives in `src/data/`. You should rarely need to touch a compone
 | `skills.js` | Programming skills and core skills, with levels |
 | `src/assets/profile.webp` | Your hero photo (swap the file, keep the name) |
 | `src/experience/` | THE UNKNOWN intro: welcome screen and agents |
+| `server/` | Optional Python service that streams agent events to the intro. See its README |
 
 ## To do before you publish
 

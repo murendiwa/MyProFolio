@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { initialStates } from '../events/agentState'
+import { listen } from '../events/buildService'
+import { addNote, noNotes } from '../events/notes'
 import AgentPanel from '../panel/AgentPanel'
 import CompletionNotice from '../panel/CompletionNotice'
 import { runShow, type Finish } from '../timeline/runShow'
@@ -16,6 +18,8 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const COMPACT = '(max-width: 767px)'
 const ROOMY = '(min-width: 768px) and (min-height: 600px)' // space for the panel in full
+/** Optional. Without it, nothing is requested and the page plays its own script. */
+const EVENTS_URL = import.meta.env.VITE_BUILD_EVENTS_URL
 const PANEL_GAP = 12 // matches .agent-panel in stage.css
 
 interface AgentStageProps {
@@ -37,10 +41,12 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
   const frames = useRef<Partial<Record<AgentId, HTMLDivElement | null>>>({})
   const panel = useRef<HTMLElement>(null)
   const backToTop = useRef<HTMLButtonElement>(null)
+  const notes = useRef(noNotes)
   const finishShow = useRef<Finish>(() => {})
 
   const [states, setStates] = useState(initialStates)
   const [progress, setProgress] = useState(noProgress)
+  const [connected, setConnected] = useState(false)
   const [startOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [introducing, setIntroducing] = useState(true)
   const [cue, setCue] = useState(false)
@@ -67,6 +73,7 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
         frames: frames.current,
         // offsets, not the box: the panel's slide-in must not shift the layout maths
         panelTop: () => (panel.current ? window.innerHeight - panel.current.offsetHeight - PANEL_GAP : null),
+        notes: () => notes.current,
         onProgress: setProgress,
         onStates: setStates,
         onVeil: setIntroducing,
@@ -80,6 +87,21 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
     },
     { scope: root },
   )
+
+  useEffect(() => {
+    if (!EVENTS_URL) return
+    return listen(EVENTS_URL, {
+      onEvent: (event) => {
+        setConnected(true)
+        notes.current = addNote(notes.current, event)
+      },
+      // half a run would mix two scripts, so the page goes back to its own
+      onLost: () => {
+        setConnected(false)
+        notes.current = noNotes
+      },
+    })
+  }, [])
 
   useEffect(() => {
     if (!uncovered || leaving) return
@@ -179,6 +201,7 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
             states={states}
             progress={progress}
             startOpen={startOpen}
+            connected={connected}
             onSkip={leave}
           />
         )}

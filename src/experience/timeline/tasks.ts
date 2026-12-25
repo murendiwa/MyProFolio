@@ -13,6 +13,12 @@ export interface Task {
   duration: number
 }
 
+/** The name the build service knows an element by. Every section has a title, so those carry its name too. */
+function taskName(el: HTMLElement) {
+  const name = el.dataset.build
+  return name === 'section-title' ? `${el.closest('section')?.id}-title` : name
+}
+
 export interface Prepared {
   task: Task
   /** where the cursor should be when the work begins */
@@ -26,7 +32,7 @@ export interface Prepared {
 /** Reveals are created up front, so everything still to be built is hidden from the start. */
 export function prepare(score: Score, task: Task): Prepared {
   const { agent, el, message, gesture, duration } = task
-  const begin = (at: number) => score.begin(agent, message, at, duration)
+  const begin = (at: number) => score.begin(agent, message, at, duration, taskName(el))
 
   if (gesture === 'type') {
     const text = score.addReveal(el, 'type')
