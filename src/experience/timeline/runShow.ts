@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { agentOrder, type AgentId } from '../agents/agents'
 import type { AgentStates } from '../events/agentState'
+import { noNotes, type Notes } from '../events/notes'
 import { scrollMap } from './scrollMap'
 import type { RevealKind } from './reveal'
 import { noProgress, type BuildProgress } from './score'
@@ -28,6 +29,8 @@ interface RunOptions {
   frames: Elements
   /** top edge of the activity panel, or null while there is none */
   panelTop: () => number | null
+  /** what the build service has said so far */
+  notes: () => Notes
   onProgress: (progress: BuildProgress) => void
   onStates: (states: AgentStates) => void
   onVeil: (covering: boolean) => void
@@ -96,6 +99,7 @@ export function runShow(options: RunOptions): { finish: Finish } {
   }
 
   let events = -1
+  let notes = noNotes
   let progress = noProgress
   let covering = true
   let failed = false
@@ -137,9 +141,11 @@ export function runShow(options: RunOptions): { finish: Finish } {
 
       // React only hears about it when something it renders has to change.
       const count = score.eventCount()
-      if (count !== events) {
+      const latestNotes = options.notes()
+      if (count !== events || latestNotes !== notes) {
         events = count
-        options.onStates(score.statesAfter(count))
+        notes = latestNotes
+        options.onStates(score.statesAfter(count, notes))
       }
       const latest = score.progress()
       if (agentOrder.some((id) => latest[id] !== progress[id]) || latest.overall !== progress.overall) {

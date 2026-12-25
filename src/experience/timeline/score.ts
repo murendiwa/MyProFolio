@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import type { AgentId } from '../agents/agents'
 import { applyEvent, initialStates, type AgentStates } from '../events/agentState'
+import { withNote, type Notes } from '../events/notes'
 import type { BuildEvent } from '../events/types'
 import { createReveal, restore, stylesFor, typedEdge, type Reveal, type RevealKind } from './reveal'
 
@@ -169,8 +170,8 @@ export class Score {
   }
 
   /** An agent takes on a task: announced now, and counted towards its progress. */
-  begin(agent: AgentId, message: string, at: number, duration: number) {
-    this.emit({ type: 'agent.task_started', agent, message }, at)
+  begin(agent: AgentId, message: string, at: number, duration: number, task?: string) {
+    this.emit({ type: 'agent.task_started', agent, message, task }, at)
     this.work.push({ agent, at, duration })
   }
 
@@ -217,7 +218,7 @@ export class Score {
     return this.events.filter((e) => e.at <= now).length
   }
 
-  statesAfter(count: number): AgentStates {
-    return this.events.slice(0, count).reduce((s, e) => applyEvent(s, e.event), initialStates)
+  statesAfter(count: number, notes: Notes): AgentStates {
+    return this.events.slice(0, count).reduce((s, e) => applyEvent(s, withNote(e.event, notes)), initialStates)
   }
 }

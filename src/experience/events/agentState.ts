@@ -19,7 +19,7 @@ export const initialStates: AgentStates = {
 }
 
 export function applyEvent(states: AgentStates, event: BuildEvent): AgentStates {
-  if (event.type === 'build.completed') return states
+  if (event.type === 'build.started' || event.type === 'build.completed') return states
   const set = (next: Partial<AgentState>): AgentStates => ({
     ...states,
     [event.agent]: { ...states[event.agent], ...next },

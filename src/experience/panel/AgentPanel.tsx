@@ -27,15 +27,19 @@ interface AgentPanelProps {
   progress: BuildProgress
   /** phones start with the one-line version */
   startOpen: boolean
+  /** the messages come from the build service */
+  connected: boolean
   onSkip: () => void
   skipRef: Ref<HTMLButtonElement>
   ref: Ref<HTMLElement>
 }
 
 /** The build console along the bottom of the screen. It only reports; it controls nothing but Skip. */
-export default function AgentPanel({ states, progress, startOpen, onSkip, skipRef, ref }: AgentPanelProps) {
+export default function AgentPanel({ states, progress, startOpen, connected, onSkip, skipRef, ref }: AgentPanelProps) {
   const [open, setOpen] = useState(startOpen)
   const active = agents.find((a) => states[a.id].status === 'ERROR') ?? agents.find((a) => states[a.id].status === 'WORKING')
+
+  const source = connected ? 'Simulated build, streamed by the service' : 'Simulated build'
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -63,7 +67,7 @@ export default function AgentPanel({ states, progress, startOpen, onSkip, skipRe
           </button>
 
           <p className="hidden min-w-0 flex-1 truncate font-mono text-xs text-paper/70 sm:block">
-            Simulated build
+            {source}
             {!open && active && <span className="text-paper">: {active.name}, {states[active.id].message}</span>}
           </p>
 
@@ -100,7 +104,7 @@ export default function AgentPanel({ states, progress, startOpen, onSkip, skipRe
                 transition={{ duration: 0.25 }}
                 className="overflow-hidden"
               >
-                <p className="px-3 pb-1 font-mono text-xs text-paper/70 sm:hidden">Simulated build</p>
+                <p className="px-3 pb-1 font-mono text-xs text-paper/70 sm:hidden">{source}</p>
                 <ul className="grid border-t border-paper/20 max-md:divide-y max-md:divide-paper/20 md:grid-cols-3 md:divide-x md:divide-paper/20">
                   {agents.map((agent) => {
                     const { status, message } = states[agent.id]
