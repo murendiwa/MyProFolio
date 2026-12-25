@@ -6,7 +6,7 @@
  * moment. Only clip-path, opacity and filter are used on the element itself: none of
  * them moves its box, which the cursors are measuring.
  */
-export type RevealKind = 'wipe-x' | 'wipe' | 'type' | 'develop' | 'power' | 'rise' | 'fade'
+export type RevealKind = 'wipe-x' | 'wipe' | 'type' | 'develop' | 'power' | 'rise' | 'pour' | 'stick' | 'bars' | 'colour' | 'fade'
 
 export interface Reveal {
   el: HTMLElement
@@ -14,6 +14,8 @@ export interface Reveal {
   p: number
   /** every character, for 'type' */
   chars: { node: Text; offset: number }[]
+  /** p when last written to the page */
+  painted: number
 }
 
 export interface Edge {
@@ -34,7 +36,7 @@ export function createReveal(el: HTMLElement, kind: RevealKind): Reveal {
       for (let offset = 0; offset < node.length; offset++) chars.push({ node, offset })
     }
   }
-  return { el, kind, p: 0, chars }
+  return { el, kind, p: 0, chars, painted: -1 }
 }
 
 const range = typeof document === 'undefined' ? null : document.createRange()
@@ -49,7 +51,12 @@ export function typedEdge({ el, p, chars }: Reveal): Edge {
     range.setEnd(node, offset + 1)
     const box = range.getBoundingClientRect()
     // a space swallowed by a line break has no box; use the letter before it
-    if (box.height > 0) return { x: typed === 0 ? box.left : box.right, top: box.top, bottom: box.bottom }
+    if (box.height === 0) continue
+    // Tightly set headings have letters taller than their lines: keep to this line only.
+    const line = parseFloat(getComputedStyle(node.parentElement ?? el).lineHeight) || box.height
+    const middle = (box.top + box.bottom) / 2
+    const half = Math.min(box.height / 2 + 4, line / 2)
+    return { x: typed === 0 ? box.left : box.right, top: middle - half, bottom: middle + half }
   }
   const box = el.getBoundingClientRect()
   return { x: box.left, top: box.top, bottom: box.bottom }
@@ -89,6 +96,16 @@ export function stylesFor(reveal: Reveal): Styles {
         return [item, { opacity: done ? '' : q.toFixed(3), transform: done ? '' : `translateY(${((1 - q) * 14).toFixed(1)}px)` }]
       })
     }
+    case 'pour': // the road, laid from the top down
+      return [[el, { clipPath: done ? '' : `inset(0 -20px ${left} -20px)` }]]
+    case 'stick': // a sticker pressed onto the page
+      return [[el, { opacity: done ? '' : clamp(p * 3).toFixed(3), transform: done ? '' : `scale(${(1.5 - 0.5 * p).toFixed(3)})` }]]
+    case 'bars': {
+      const segments = Array.from(el.children) as HTMLElement[]
+      return segments.map((segment, i) => [segment, { opacity: done ? '' : (0.15 + 0.85 * clamp(p * segments.length - i)).toFixed(3) }])
+    }
+    case 'colour':
+      return [[el, { filter: done ? '' : `grayscale(${(1 - p).toFixed(3)})` }]]
     case 'fade':
       return [[el, { opacity: done ? '' : p.toFixed(3) }]]
   }

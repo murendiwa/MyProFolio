@@ -20,7 +20,9 @@ export default function About() {
 
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
           {/* personal first, professional last */}
-          <div className="max-w-[62ch] space-y-5 text-lg text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink">
+          <div
+            data-build="about-text"
+            className="max-w-[62ch] space-y-5 text-lg text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink">
             <p className="text-2xl leading-snug text-ink sm:text-[28px]">
               I'm <strong>{site.name}</strong>, from{" "}
               <strong>Limpopo, Louis Trichardt</strong>
@@ -36,6 +38,7 @@ export default function About() {
                 ears and a mind that always wants to build something.
               </p>
               <img
+                data-build="about-sign"
                 src={sleepingSign}
                 alt="Road sign of a stick figure fast asleep"
                 width="670"
@@ -53,7 +56,7 @@ export default function About() {
             </p>
           </div>
 
-          <Sign tone="service" className="self-start p-7">
+          <Sign data-build="about-details" tone="service" className="self-start p-7">
             <p className="mb-4 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase">
               <span aria-hidden="true">ℹ</span> Driver details
             </p>

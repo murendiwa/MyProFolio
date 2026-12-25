@@ -35,7 +35,7 @@ export function Shield({ children, className = '' }) {
 
 export function SectionTitle({ kicker, title }) {
   return (
-    <div className="mb-10">
+    <div data-build="section-title" className="mb-10">
       <p className="mb-2 flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">
         <span className="inline-block h-1 w-8 bg-marker outline-2 -outline-offset-1 outline-ink" aria-hidden="true" />
         {kicker}

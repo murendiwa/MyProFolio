@@ -7,7 +7,7 @@ function ProjectCard({ project }) {
     project;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border-4 border-ink bg-paper">
+    <article data-build="card" className="flex flex-col overflow-hidden rounded-xl border-4 border-ink bg-paper">
       <header className="relative bg-sign px-5 pt-4 pb-4 text-paper">
         <div className="flex items-start justify-between gap-3">
           <p className="font-mono text-[11px] tracking-[0.16em] uppercase">
@@ -39,10 +39,10 @@ function ProjectCard({ project }) {
       )}
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="mb-5 text-[16px] leading-relaxed text-ink-soft">
+        <p data-build="card-text" className="mb-5 text-[16px] leading-relaxed text-ink-soft">
           {description}
         </p>
-        <ul className="mb-5 flex flex-wrap gap-1.5">
+        <ul data-build="card-tags" className="mb-5 flex flex-wrap gap-1.5">
           {tags.map((t) => (
             <Plate key={t}>{t}</Plate>
           ))}
@@ -89,7 +89,7 @@ export default function Projects() {
           ))}
         </div>
 
-        <p className="mt-10">
+        <p data-build="more-projects" className="mt-10">
           <a
             href={site.contact.github}
             target="_blank"

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import ExperienceBoundary from './ExperienceBoundary'
+import { onReplay } from './replay'
 import { markWelcomeSeen, shouldShowWelcome } from './welcome/visit'
 import WelcomeScreen from './welcome/WelcomeScreen'
 
@@ -29,6 +30,7 @@ function StageLoading({ onGiveUp }: { onGiveUp: () => void }) {
 export default function ExperienceGate() {
   const [welcome, setWelcome] = useState(shouldShowWelcome)
   const [stage, setStage] = useState(false)
+  const [run, setRun] = useState(0) // a new number starts the show afresh
 
   // Fetch the agents while the visitor reads. A failure here is handled when they are needed.
   useEffect(() => {
@@ -38,6 +40,15 @@ export default function ExperienceGate() {
   const initiate = useCallback(() => {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStage(true)
   }, [])
+
+  useEffect(
+    () =>
+      onReplay(() => {
+        setRun((n) => n + 1)
+        initiate()
+      }),
+    [initiate],
+  )
 
   const closeWelcome = useCallback(() => {
     markWelcomeSeen()
@@ -49,9 +60,9 @@ export default function ExperienceGate() {
   return (
     <>
       {stage && (
-        <ExperienceBoundary>
+        <ExperienceBoundary key={run}>
           <Suspense fallback={<StageLoading onGiveUp={closeStage} />}>
-            <AgentStage uncovered={!welcome} onDone={closeStage} />
+            <AgentStage key={run} uncovered={!welcome} onDone={closeStage} />
           </Suspense>
         </ExperienceBoundary>
       )}

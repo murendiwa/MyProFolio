@@ -15,7 +15,7 @@ function Row({ skill }) {
       </h4>
       <p className="mt-0.5 pl-13 text-[15px] leading-snug text-paper/85">{skill.text}</p>
       <div className="mt-2.5 flex items-center gap-3 pl-13">
-        <div className="flex flex-1 gap-1" aria-hidden="true">
+        <div data-build="skill-bar" className="flex flex-1 gap-1" aria-hidden="true">
           {Array.from({ length: SEGMENTS }, (_, i) => (
             <span key={i} className={`h-1.5 flex-1 ${i < filled ? 'bg-marker' : 'bg-paper/25'}`} />
           ))}
@@ -35,7 +35,7 @@ export default function Skills() {
         <SectionTitle kicker="What's under the hood" title="Skills" />
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((group) => (
-            <Sign key={group.title} className="p-6">
+            <Sign key={group.title} data-build="skill-panel" className="p-6">
               <div className="mb-5 flex items-baseline justify-between gap-3">
                 <h3 className="font-display text-3xl leading-none font-extrabold tracking-wide uppercase">
                   {group.title}

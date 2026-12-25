@@ -1,5 +1,6 @@
 import type { AgentId } from '../agents/agents'
 import type { Score } from './score'
+import type { Beat } from './beats'
 import { prepare, visit, type Task } from './tasks'
 
 const find = (name: string) => document.querySelector<HTMLElement>(`[data-build="${name}"]`)
@@ -43,13 +44,13 @@ export function planHero(score: Score, compact: boolean) {
     /** Returns when everyone is in position. */
     takePlaces(at: number) {
       const arrived = score.move('architect', buildNav.start, at, 1.1)
+      for (const agent of ['storyteller', 'artisan'] as const) {
+        score.emit({ type: 'agent.started', agent, message: 'Waiting for the layout' }, at + 0.2)
+      }
       if (compact) {
         score.fade('storyteller', 0, at)
         score.fade('artisan', 0, at)
         return arrived
-      }
-      for (const agent of ['storyteller', 'artisan'] as const) {
-        score.emit({ type: 'agent.started', agent, message: 'Waiting for the layout' }, at + 0.2)
       }
       score.move('storyteller', writeTitle.start, at + 0.1, 1.2)
       return score.move('artisan', firstVisual.start, at + 0.2, 1.2)
@@ -80,15 +81,16 @@ export function planHero(score: Score, compact: boolean) {
       if (!portraitBelow) visuals = visit(score, lightBoard, visuals + 0.2, 0.7)
       visuals = visit(score, polishActions, visuals + 0.2, 0.6)
 
-      const holdUntil = Math.max(words, visuals) + 0.3
-      const end = (portraitBelow ? visit(score, placePortrait, holdUntil, 0.5) : holdUntil) + 0.4
-      return { holdUntil, end }
+      return Math.max(words, visuals) + 0.3
     },
+
+    /** Built after the hold, as it scrolls into view. */
+    after: (portraitBelow ? [{ at: portrait, lanes: [{ steps: [placePortrait] }] }] : []) as Beat[],
   }
 }
 
 /** How far the page must scroll before the bottom of `el` is on screen. Small overlaps do not count. */
-export function overflowBelow(section: HTMLElement, el: HTMLElement) {
+function overflowBelow(section: HTMLElement, el: HTMLElement) {
   const inSection = el.getBoundingClientRect().bottom - section.getBoundingClientRect().top
   const extra = section.offsetTop + inSection + 24 - window.innerHeight
   return extra > 120 ? extra : 0

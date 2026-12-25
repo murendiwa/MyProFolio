@@ -1,9 +1,13 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { initialStates } from '../events/agentState'
+import AgentPanel from '../panel/AgentPanel'
+import CompletionNotice from '../panel/CompletionNotice'
 import { runShow, type Finish } from '../timeline/runShow'
+import { noProgress } from '../timeline/score'
 import AgentMarker from './AgentMarker'
 import { agents, type AgentId } from './agents'
 import './stage.css'
@@ -11,6 +15,8 @@ import './stage.css'
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const COMPACT = '(max-width: 767px)'
+const ROOMY = '(min-width: 768px) and (min-height: 600px)' // space for the panel in full
+const PANEL_GAP = 12 // matches .agent-panel in stage.css
 
 interface AgentStageProps {
   /** False while the welcome screen is still lifting away in front of us. */
@@ -29,12 +35,18 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
   const skip = useRef<HTMLButtonElement>(null)
   const markers = useRef<Partial<Record<AgentId, HTMLDivElement | null>>>({})
   const frames = useRef<Partial<Record<AgentId, HTMLDivElement | null>>>({})
+  const panel = useRef<HTMLElement>(null)
+  const backToTop = useRef<HTMLButtonElement>(null)
   const finishShow = useRef<Finish>(() => {})
 
   const [states, setStates] = useState(initialStates)
+  const [progress, setProgress] = useState(noProgress)
+  const [startOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [introducing, setIntroducing] = useState(true)
   const [cue, setCue] = useState(false)
   const [ending, setEnding] = useState(false)
+  /** the site is its normal self again; only the notice is left */
+  const [finished, setFinished] = useState(false)
   const [leaving, setLeaving] = useState(false)
 
   /** Finished site now; the cursors take a moment to fade. */
@@ -53,11 +65,14 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
         ghosts: ghosts.current,
         markers: markers.current,
         frames: frames.current,
+        // offsets, not the box: the panel's slide-in must not shift the layout maths
+        panelTop: () => (panel.current ? window.innerHeight - panel.current.offsetHeight - PANEL_GAP : null),
+        onProgress: setProgress,
         onStates: setStates,
         onVeil: setIntroducing,
         onCue: setCue,
         onEnding: () => setEnding(true),
-        onFinished: onDone,
+        onFinished: () => setFinished(true),
         onFailed: onDone,
       })
       finishShow.current = show.finish
@@ -89,6 +104,24 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
       document.removeEventListener('pointerdown', onUse, true)
     }
   }, [uncovered, leaving, leave])
+
+  // The panel is on its way out; if it held the keyboard focus, hand that to the notice.
+  useEffect(() => {
+    if (!ending) return
+    const focused = document.activeElement
+    if (focused === document.body || focused?.closest('.agent-panel')) backToTop.current?.focus({ preventScroll: true })
+  }, [ending])
+
+  // Reading on is an answer too: the notice goes once the visitor has scrolled away from it.
+  useEffect(() => {
+    if (!finished || leaving) return
+    const from = window.scrollY
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - from) > window.innerHeight * 0.6) setLeaving(true)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [finished, leaving])
 
   useEffect(() => {
     if (!leaving) return
@@ -123,7 +156,11 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
           />
         ))}
       </div>
-      <p className="stage-cue bg-asphalt font-display text-lg font-bold text-marker" role="status" data-on={cue || undefined}>
+      <p
+        className="stage-cue bg-asphalt font-display text-lg font-bold text-marker"
+        role="status"
+        data-on={cue || undefined}
+      >
         {cue && (
           <>
             Scroll to build
@@ -133,15 +170,28 @@ export default function AgentStage({ uncovered, onDone }: AgentStageProps) {
           </>
         )}
       </p>
-      {!ending && (
-        <button
-          ref={skip}
-          type="button"
-          onClick={leave}
-          className="stage-skip cursor-pointer rounded-md border-2 border-paper bg-asphalt px-4 py-1.5 font-display text-lg font-bold tracking-wider text-paper uppercase hover:bg-paper hover:text-ink"
-        >
-          Skip build
-        </button>
+      <AnimatePresence>
+        {!ending && (
+          <AgentPanel
+            key="panel"
+            ref={panel}
+            skipRef={skip}
+            states={states}
+            progress={progress}
+            startOpen={startOpen}
+            onSkip={leave}
+          />
+        )}
+      </AnimatePresence>
+      {ending && (
+        <CompletionNotice
+          topRef={backToTop}
+          onClose={leave}
+          onTop={() => {
+            leave() // first, so the page is its normal length and scrolls smoothly again
+            window.scrollTo({ top: 0 })
+          }}
+        />
       )}
     </div>
   )

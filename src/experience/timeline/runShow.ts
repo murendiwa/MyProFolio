@@ -2,13 +2,18 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { agentOrder, type AgentId } from '../agents/agents'
 import type { AgentStates } from '../events/agentState'
-import { overflowBelow } from './hero'
+import { scrollMap } from './scrollMap'
+import type { RevealKind } from './reveal'
+import { noProgress, type BuildProgress } from './score'
 import { createShow } from './show'
 
 /** How much scrolling the held part takes, in screen heights. */
 const HOLD_SCREENS = 2.2
 /** The playhead glides to where the scrollbar is, which smooths out notchy mouse wheels. */
 const GLIDE = 0.7
+
+/** Small finishing touches are left out, or the blueprint turns into clutter. */
+const OUTLINED = new Set<RevealKind>(['wipe', 'wipe-x', 'type', 'develop', 'power', 'rise'])
 
 type Elements = Partial<Record<AgentId, HTMLDivElement | null>>
 
@@ -21,6 +26,9 @@ interface RunOptions {
   ghosts: HTMLElement
   markers: Elements
   frames: Elements
+  /** top edge of the activity panel, or null while there is none */
+  panelTop: () => number | null
+  onProgress: (progress: BuildProgress) => void
   onStates: (states: AgentStates) => void
   onVeil: (covering: boolean) => void
   onCue: (show: boolean) => void
@@ -47,7 +55,7 @@ export function runShow(options: RunOptions): { finish: Finish } {
     queueMicrotask(options.onFailed)
     return { finish: () => {} }
   }
-  const { score, scrollFrom, holdUntil, scrollTo, hold } = show
+  const { score, scrollFrom, scrollTo, hold } = show
   const timeline = score.timeline
 
   // Labels side by side allow a little enlargement on wide screens; phones stack them.
@@ -56,7 +64,7 @@ export function runShow(options: RunOptions): { finish: Finish } {
 
   // A faint outline marks where each unbuilt element will go.
   const outlines = score.reveals
-    .filter((r) => r.kind !== 'fade')
+    .filter((r) => OUTLINED.has(r.kind))
     .map((reveal) => {
       const el = document.createElement('div')
       el.className = 'ghost'
@@ -88,12 +96,14 @@ export function runShow(options: RunOptions): { finish: Finish } {
   }
 
   let events = -1
+  let progress = noProgress
   let covering = true
   let failed = false
 
   function draw() {
     try {
       // Read the page first, then write, so the browser lays out once per frame.
+      score.floor = Math.min(options.panelTop() ?? window.innerHeight, window.innerHeight)
       const poses = agentOrder.map((id) => ({ id, pose: score.pose(id), width: markers[id]?.offsetWidth ?? 0 }))
       const boxes = outlines.map(({ reveal, el }) => ({ el, p: reveal.p, box: reveal.p < 1 ? reveal.el.getBoundingClientRect() : null }))
       score.paint()
@@ -130,6 +140,11 @@ export function runShow(options: RunOptions): { finish: Finish } {
       if (count !== events) {
         events = count
         options.onStates(score.statesAfter(count))
+      }
+      const latest = score.progress()
+      if (agentOrder.some((id) => latest[id] !== progress[id]) || latest.overall !== progress.overall) {
+        progress = latest
+        options.onProgress(progress)
       }
       const nowCovering = show!.veil.alpha === 1
       if (nowCovering !== covering) {
@@ -170,26 +185,17 @@ export function runShow(options: RunOptions): { finish: Finish } {
   }
 
   const followScroll = () => {
-    const portrait = hold.querySelector<HTMLElement>('[data-build="hero-portrait"]')
     const holdLength = () => Math.round(window.innerHeight * HOLD_SCREENS)
-    // Beyond the hold, whatever was below the fold is built as it scrolls into view.
-    const tail = () => (portrait && scrollTo - holdUntil > 1 ? overflowBelow(hold, portrait) : 0)
 
     html.classList.remove('stage-veiled')
     holding = ScrollTrigger.create({ trigger: hold, start: 0, end: () => holdLength(), pin: true })
 
     let cue = true
     options.onCue(true)
+    let timeAt = scrollMap(show, holdLength(), score.floor)
     const update = () => {
       const y = window.scrollY
-      const held = holdLength()
-      const extra = tail()
-      const target =
-        y <= held && extra > 0
-          ? gsap.utils.mapRange(0, held, scrollFrom, holdUntil, y)
-          : extra > 0
-            ? gsap.utils.mapRange(held, held + extra, holdUntil, scrollTo, Math.min(y, held + extra))
-            : gsap.utils.mapRange(0, held, scrollFrom, scrollTo, Math.min(y, held))
+      const target = timeAt(y)
       const last = target >= scrollTo - 0.001
       playTo(target, GLIDE, 'power2.out', last ? end : undefined)
       if (cue !== y < 40) {
@@ -197,7 +203,15 @@ export function runShow(options: RunOptions): { finish: Finish } {
         options.onCue(cue)
       }
     }
-    following = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: update })
+    following = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: update,
+      // the layout changed (a resize, a rotation): find everything again
+      onRefresh: () => {
+        timeAt = scrollMap(show, holdLength(), score.floor)
+      },
+    })
   }
 
   gsap.ticker.add(draw)
