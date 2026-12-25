@@ -40,7 +40,7 @@ export default function Skills() {
                 <h3 className="font-display text-3xl leading-none font-extrabold tracking-wide uppercase">
                   {group.title}
                 </h3>
-                <span className="font-mono text-[10px] tracking-[0.16em] text-paper/70 uppercase">
+                <span className="font-mono text-[10px] tracking-[0.16em] text-paper/85 uppercase">
                   {group.hint}
                 </span>
               </div>
