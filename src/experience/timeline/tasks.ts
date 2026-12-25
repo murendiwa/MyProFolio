@@ -19,6 +19,8 @@ export interface Prepared {
   start: Anchor
   /** Does the work from `at`. Returns when it is finished. */
   run: (at: number) => number
+  /** The same result with no agent on it, for phones, where only one agent is shown. */
+  quietly: (at: number, duration: number) => void
 }
 
 /** Reveals are created up front, so everything still to be built is hidden from the start. */
@@ -37,14 +39,17 @@ export function prepare(score: Score, task: Task): Prepared {
         score.frame(agent, el, 'caret', at, duration, 'none', text)
         return at + duration
       },
+      quietly: (at, d) => score.build(text, at, d, 'none'),
     }
   }
 
   const reveal = score.addReveal(el, task.reveal)
+  const quietly = (at: number, d: number) => score.build(reveal, at, d)
   if (gesture === 'drag') {
     return {
       task,
       start: { el, x: 0, y: 0 },
+      quietly,
       run: (at) => {
         begin(at)
         const ease = 'power1.inOut' // one ease for frame, cursor and reveal keeps them together
@@ -59,6 +64,7 @@ export function prepare(score: Score, task: Task): Prepared {
     task,
     // low in the box, so labels stay off a face
     start: { el, x: 0.06, y: 0.65 },
+    quietly,
     run: (at) => {
       begin(at)
       score.build(reveal, at, duration)

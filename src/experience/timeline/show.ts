@@ -1,6 +1,8 @@
 import { agentOrder, type AgentId } from '../agents/agents'
+import { schedule, type TimedBeat } from './beats'
 import { planHero } from './hero'
 import { Score, type Anchor } from './score'
+import { planSections } from './sections'
 
 /** Seconds after the visitor presses Initiate. */
 const ARRIVE = 0.75 // the welcome screen is most of the way out
@@ -16,8 +18,10 @@ export interface Show {
   /** 1 while the agents introduce themselves, 0 once the site is showing */
   veil: { alpha: number }
   scrollFrom: number
-  /** the hero stops being held in place here; what follows is built as it scrolls into view */
+  /** the hero stops being held in place here */
   holdUntil: number
+  /** what follows, each built as it scrolls into view */
+  beats: TimedBeat[]
   scrollTo: number
   /** the element to hold in place while it is built */
   hold: HTMLElement
@@ -44,10 +48,7 @@ export function createShow(compact: boolean): Show | null {
   const hero = planHero(score, compact)
   if (!hero) return null
 
-  // Everything below the hero waits, out of sight, until the hero is done.
-  const rest = Array.from(document.querySelectorAll<HTMLElement>('main > :not(#home), footer')).map((el) =>
-    score.addReveal(el, 'fade'),
-  )
+  const upcoming = [...hero.after, ...planSections(score)]
 
   // 1. They arrive one after another and introduce themselves: a row, or a column on phones.
   const seat: Record<AgentId, Anchor> = compact
@@ -64,9 +65,11 @@ export function createShow(compact: boolean): Show | null {
   // 2. They take up their places on the unbuilt page and wait for the visitor to scroll.
   const scrollFrom = hero.takePlaces(VEIL_LIFTS)
 
-  // 3. The visitor's scrolling builds the hero.
-  const { holdUntil, end } = hero.build(scrollFrom)
-  rest.forEach((reveal) => score.build(reveal, end - 0.5, 0.5))
+  // 3. The visitor's scrolling builds the hero, then each section as it comes into view.
+  const holdUntil = hero.build(scrollFrom)
+  const onStage = new Set<AgentId>(compact ? ['artisan'] : agentOrder)
+  const beats = schedule(score, upcoming, holdUntil, compact, onStage)
+  const end = beats.at(-1)?.end ?? holdUntil
 
   // 4. Everyone reports in and drives off to the right.
   agentOrder.forEach((agent, i) => {
@@ -75,9 +78,10 @@ export function createShow(compact: boolean): Show | null {
   score.emit({ type: 'build.completed' }, end + 0.5)
   const leave = end + 1.4
   agentOrder.forEach((agent, i) => {
+    if (!onStage.has(agent)) return
     if (compact) score.fade(agent, 0, leave)
     else score.move(agent, { x: 1.35, y: 0.3 + i * 0.2 }, leave + i * 0.12, 0.8, { ease: 'power2.in' })
   })
 
-  return { score, veil, scrollFrom, holdUntil, scrollTo: end, hold: hero.section }
+  return { score, veil, scrollFrom, holdUntil, beats, scrollTo: end, hold: hero.section }
 }

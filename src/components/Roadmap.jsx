@@ -84,7 +84,7 @@ function Obstacle({ kind, x, y }) {
 export default function Roadmap() {
   return (
     <div className="mt-24 grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-16">
-      <div className="lg:sticky lg:top-24 lg:self-start">
+      <div data-build="road-heading" className="lg:sticky lg:top-24 lg:self-start">
         <p className="mb-1 font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">The road so far</p>
         <h3 className="font-display text-[clamp(32px,5vw,48px)] leading-none font-bold uppercase">
           From high school to college
@@ -107,7 +107,7 @@ export default function Roadmap() {
               }`}
             >
               {/* this step's stretch of road */}
-              <div className="relative" aria-hidden="true">
+              <div data-build="step-road" className="relative" aria-hidden="true">
                 <svg
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
@@ -131,7 +131,7 @@ export default function Roadmap() {
                 {at && <Obstacle kind={step.obstacle} x={at.x} y={at.y} />}
               </div>
 
-              <div className="pb-10">
+              <div data-build="step-text" className="pb-10">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <span className="bg-ink px-2 py-0.5 font-mono text-[11px] tracking-[0.16em] text-paper uppercase">
                     {step.stage}
@@ -157,6 +157,7 @@ export default function Roadmap() {
                 {/* the road ahead is unknown, so it ends on a sign */}
                 {last && (
                   <img
+                    data-build="road-sign"
                     src={goodLuckSign}
                     alt="Road sign with tangled arrows that reads Good luck"
                     width="630"

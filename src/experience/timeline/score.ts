@@ -61,15 +61,22 @@ export interface Pose {
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
+/** Work taller than the screen, or not scrolled to yet: the cursor waits at the nearest edge. */
+function onScreen(y: number, el: Element) {
+  if (el.closest('header')) return y
+  // clear of the nav above, and of the Skip button below
+  return Math.min(window.innerHeight - 148, Math.max(76, y))
+}
+
 function locate(anchor: Anchor) {
   if ('typing' in anchor) {
     const edge = typedEdge(anchor.typing)
-    return { x: edge.x + 4, y: lerp(edge.top, edge.bottom, 0.8) }
+    return { x: edge.x + 4, y: onScreen(lerp(edge.top, edge.bottom, 0.8), anchor.typing.el) }
   }
   const { x, y, el } = anchor
   if (!el) return { x: x * window.innerWidth, y: y * window.innerHeight }
   const box = el.getBoundingClientRect()
-  return { x: box.left + x * box.width, y: box.top + y * box.height }
+  return { x: box.left + x * box.width, y: onScreen(box.top + y * box.height, el) }
 }
 
 function boxOf({ el, style, typing, grow, alpha }: Frame): Box {
@@ -138,7 +145,9 @@ export class Score {
 
   /** Works out all page styles first, then writes them, to keep layout to once a frame. */
   paint() {
-    const styles = this.reveals.flatMap(stylesFor)
+    const changed = this.reveals.filter((r) => r.p !== r.painted || (r.p > 0 && r.p < 1))
+    const styles = changed.flatMap(stylesFor)
+    for (const reveal of changed) reveal.painted = reveal.p
     for (const [el, style] of styles) Object.assign(el.style, style)
   }
 

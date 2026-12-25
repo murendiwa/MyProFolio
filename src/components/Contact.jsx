@@ -82,15 +82,15 @@ export default function Contact() {
       <Container>
         <SectionTitle kicker="Next exit" title="Contact" />
 
-        <Sign tone="service" className="p-5 sm:p-10">
+        <Sign data-build="contact-panel" tone="service" className="p-5 sm:p-10">
           <div className="mb-6 flex items-center gap-3">
             <Shield>EXIT</Shield>
-            <p className="font-display text-3xl font-bold tracking-wide uppercase">
+            <p data-build="contact-lead" className="font-display text-3xl font-bold tracking-wide uppercase">
               Let's connect
             </p>
           </div>
 
-          <ul>
+          <ul data-build="contact-list">
             <li className={rowClass}>
               <IconBadge>
                 <MailIcon />
