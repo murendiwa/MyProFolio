@@ -22,7 +22,7 @@ export default function About() {
           {/* personal first, professional last */}
           <div
             data-build="about-text"
-            className="max-w-[62ch] space-y-5 text-lg text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink">
+            className="sheet max-w-[66ch] space-y-5 p-5 text-lg text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink sm:p-7">
             <p className="text-2xl leading-snug text-ink sm:text-[28px]">
               I'm <strong>{site.name}</strong>, from{" "}
               <strong>Limpopo, Louis Trichardt</strong>

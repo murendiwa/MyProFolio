@@ -20,10 +20,10 @@ export default function Navbar() {
           </a>
           <ul data-build="nav" className="flex items-center gap-0.5 sm:gap-2">
             {links.map((l) => (
-              <li key={l.id}>
+              <li key={l.id} className={l.wideOnly ? 'max-sm:hidden' : ''}>
                 <a
                   href={`#${l.id}`}
-                  className={`block px-2 py-1 font-display text-base font-semibold tracking-wider uppercase max-[359px]:px-1 max-[359px]:text-sm max-[359px]:tracking-normal sm:px-3 sm:text-lg ${
+                  className={`block px-2 py-1 font-display text-base font-semibold tracking-wider uppercase max-[429px]:px-1 max-[429px]:text-[15px] max-[429px]:tracking-normal max-[339px]:text-[13px] sm:px-3 sm:text-lg ${
                     active === l.id
                       ? 'text-marker underline decoration-2 underline-offset-8'
                       : 'text-paper/80 hover:text-paper'

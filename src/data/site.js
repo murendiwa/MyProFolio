@@ -24,8 +24,16 @@ export const site = {
   },
 }
 
+// The PDF lives in the `public` folder. To update it, replace that file and keep its name.
+export const resume = {
+  file: 'Murendiwa-Matari-Resume.pdf',
+}
+
+// `wideOnly` links are left out of the menu on phones, where there is no room for them.
 export const nav = [
-  { id: 'about', label: 'About Me' },
+  { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
+  { id: 'certifications', label: 'Certs', wideOnly: true },
+  { id: 'resume', label: 'Resume' },
 ]
