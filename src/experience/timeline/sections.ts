@@ -51,6 +51,7 @@ export function planSections(score: Score): Beat[] {
   const roads = about('step-road')
   const stops = about('step-text')
   const signs = about('road-sign')
+  const landmarks = about('step-landmark')
   roads.forEach((road, i) => {
     const last = i === roads.length - 1
     const paint = job('artisan', 'drag', 'pour', 1.2, i % 2 ? 'Painting lane markings…' : 'Laying the road…')
@@ -58,7 +59,7 @@ export function planSections(score: Score): Beat[] {
     add(
       road,
       lanes(
-        { steps: [paint(road), ...(last ? signs.map(job('artisan', 'fit', 'stick', 0.7, 'Putting up a sign…')) : [])] },
+        { steps: [paint(road), ...(last ? signs : landmarks.slice(i, i + 1)).map(job('artisan', 'fit', 'stick', 0.7, last ? 'Putting up a sign…' : 'Sketching the landmark…'))] },
         { steps: [...intro, ...stops.slice(i, i + 1).map(write('Writing this stop…', 0.9))], delay: 0.2 },
       ),
     )
@@ -98,14 +99,23 @@ export function planSections(score: Score): Beat[] {
     )
   }
 
-  // Rest stop
-  const page = (name: string) => Array.from(document.querySelectorAll<HTMLElement>(`main [data-build="${name}"]`))
-  const [billboard] = page('rest-card')
+  // Certifications: one frame per certificate, or a single empty one
+  const certs = within('certifications')
+  heading(certs, 'Checking the papers…')
+  for (const row of rowsOf(certs('cert-card'))) {
+    add(row[0], lanes({ steps: row.map(job('artisan', 'fit', 'develop', 0.9, 'Hanging the frames…')) }))
+  }
+
+  // Resume
+  const resume = within('resume')
+  heading(resume, 'Fetching the resume…')
+  const [desk] = resume('resume-panel')
   add(
-    billboard,
+    desk,
     lanes(
-      { steps: page('rest-card').map(job('artisan', 'fit', 'develop', 1.4, 'Pasting up the billboard…')) },
-      { steps: page('rest-text').map(write('Adding the slogan…', 1)), delay: 0.6 },
+      { steps: resume('resume-panel').map(job('architect', 'drag', 'wipe', 1.2, 'Setting up the desk…')) },
+      { steps: resume('resume-text').map(write('Summing it all up…', 0.8)), delay: 0.7 },
+      { steps: resume('resume-actions').map(job('artisan', 'fit', 'rise', 0.8, 'Polishing the buttons…')), delay: 1 },
     ),
   )
 

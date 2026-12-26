@@ -94,7 +94,7 @@ export default function Projects() {
             href={site.contact.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-block border-2 border-dashed border-ink px-5 py-2 font-display text-xl font-bold tracking-wider uppercase hover:bg-ink hover:text-paper"
+            className="inline-block border-2 border-dashed border-ink bg-paper px-5 py-2 font-display text-xl font-bold tracking-wider uppercase hover:bg-ink hover:text-paper"
           >
             More destinations on GitHub ➜
           </a>

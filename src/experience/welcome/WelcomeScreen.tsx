@@ -1,13 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import goodLuckSign from '../../assets/sign-good-luck.webp'
-import AgentCursor from '../agents/AgentCursor'
-import { agents } from '../agents/agents'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { drawRoad, FILM_SECONDS, LETTERS_AT } from './roadFilm'
 import './welcome.css'
 
 type Exit = 'initiate' | 'skip'
 
 // Matches the exit animations in welcome.css
 const EXIT_MS: Record<Exit, number> = { initiate: 900, skip: 250 }
+
+const WORD = Array.from('Welcome')
+
+const wantsLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface WelcomeScreenProps {
   /** Called the moment the visitor initiates, while this screen still covers the page. */
@@ -18,7 +20,11 @@ interface WelcomeScreenProps {
 
 export default function WelcomeScreen({ onInitiate, onDone }: WelcomeScreenProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const lineRef = useRef<HTMLSpanElement>(null)
   const [exit, setExit] = useState<Exit | null>(null)
+  /** the opening animation is over, or was never wanted */
+  const [settled, setSettled] = useState(wantsLessMotion)
 
   // A modal <dialog> gives us the focus trap, Escape and an inert page behind it.
   // Layout effect, so the site never flashes before the welcome covers it.
@@ -35,11 +41,42 @@ export default function WelcomeScreen({ onInitiate, onDone }: WelcomeScreenProps
     }
   }, [])
 
+  // Layout effect again: the first frame of road is there before anything is shown.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (settled) return
+    if (!canvas || !ctx) {
+      setSettled(true)
+      return
+    }
+    const started = performance.now()
+    let frame = 0
+    const draw = () => {
+      const seconds = (performance.now() - started) / 1000
+      if (seconds >= FILM_SECONDS) {
+        setSettled(true)
+        return
+      }
+      const { clientWidth: w, clientHeight: h } = canvas
+      const sharpness = Math.min(2, window.devicePixelRatio || 1)
+      const [width, height] = [Math.round(w * sharpness), Math.round(h * sharpness)]
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width
+        canvas.height = height
+      }
+      ctx.setTransform(sharpness, 0, 0, sharpness, 0, 0)
+      drawRoad(ctx, w, h, seconds, lineRef.current?.getBoundingClientRect() ?? new DOMRect(0, h / 2, w, 8))
+      frame = requestAnimationFrame(draw)
+    }
+    draw()
+    return () => cancelAnimationFrame(frame)
+  }, [settled])
+
   // A timer rather than animationend: it still fires if the animation is interrupted.
   useEffect(() => {
     if (!exit) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = setTimeout(onDone, reduced ? 0 : EXIT_MS[exit])
+    const timer = setTimeout(onDone, wantsLessMotion() ? 0 : EXIT_MS[exit])
     return () => clearTimeout(timer)
   }, [exit, onDone])
 
@@ -52,7 +89,12 @@ export default function WelcomeScreen({ onInitiate, onDone }: WelcomeScreenProps
       aria-labelledby="welcome-title"
       aria-describedby="welcome-text"
       data-exit={exit ?? undefined}
-      className="welcome bg-asphalt text-paper"
+      data-settled={settled || undefined}
+      className="welcome bg-concrete text-ink"
+      style={{ '--letters-at': `${LETTERS_AT}s` } as CSSProperties}
+      // nobody has to sit through it: a tap or a key jumps to the end
+      onPointerDown={() => setSettled(true)}
+      onKeyDown={() => setSettled(true)}
       onCancel={(e) => {
         e.preventDefault()
         leave('skip')
@@ -64,26 +106,25 @@ export default function WelcomeScreen({ onInitiate, onDone }: WelcomeScreenProps
         if (dialog.isConnected && !dialog.open) onDone()
       }}
     >
-      <div className="welcome-inner mx-auto grid w-full max-w-290 gap-x-12 px-5 sm:px-8 lg:grid-cols-[1fr_340px]">
-        <div className="self-center py-8 sm:py-12">
-          <h1
-            id="welcome-title"
-            className="font-display text-[clamp(64px,min(15vw,24vh),190px)] leading-[0.82] font-extrabold uppercase"
-          >
-            The
-            <br />
-            Unknown
-          </h1>
+      <div className="paper-creases absolute inset-0" aria-hidden="true" />
+      {!settled && <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden="true" />}
 
-          <p className="mt-6 font-display text-[clamp(26px,4vw,40px)] leading-none font-bold text-marker uppercase">
-            Watch this site get built
-          </p>
-          <p id="welcome-text" className="mt-3 max-w-[46ch] text-paper/85">
-            Three agents lay out, write and finish this portfolio in front of you, at the speed you
-            scroll. They are a scripted animation, not live AI.
-          </p>
+      <div className="welcome-inner relative m-auto px-4 py-8 text-center">
+        <h1 id="welcome-title" className="welcome-word font-display font-extrabold uppercase">
+          <span className="sr-only">Welcome</span>
+          <span aria-hidden="true">
+            {WORD.map((letter, i) => (
+              // each letter is drawn twice, as a top and a bottom piece that meet in the middle
+              <span key={i} className="welcome-letter" data-letter={letter} style={{ '--i': i } as CSSProperties}>
+                {letter}
+              </span>
+            ))}
+          </span>
+          <span ref={lineRef} className="welcome-line bg-marker" aria-hidden="true" />
+        </h1>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+        <div className="welcome-rest">
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => {
@@ -91,45 +132,23 @@ export default function WelcomeScreen({ onInitiate, onDone }: WelcomeScreenProps
                 leave('initiate')
                 onInitiate()
               }}
-              className="cursor-pointer rounded-md border-2 border-marker bg-marker px-6 py-2.5 font-display text-xl font-bold tracking-wider text-ink uppercase hover:border-paper hover:bg-paper"
+              className="cursor-pointer rounded-md border-2 border-ink bg-marker px-6 py-2.5 font-display text-xl font-bold tracking-wider uppercase hover:bg-ink hover:text-marker"
             >
               Initiate build
             </button>
             <button
               type="button"
               onClick={() => leave('skip')}
-              className="cursor-pointer rounded-md border-2 border-paper px-6 py-2.5 font-display text-xl font-bold tracking-wider uppercase hover:bg-paper hover:text-ink"
+              className="cursor-pointer rounded-md border-2 border-ink bg-paper px-6 py-2.5 font-display text-xl font-bold tracking-wider uppercase hover:bg-ink hover:text-paper"
             >
-              Skip to experience
+              Skip to site
             </button>
           </div>
-
-          <section aria-label="System status" className="mt-9 max-w-2xl border-t-2 border-paper/25 pt-4">
-            <p className="flex items-center gap-2.5 font-mono text-sm text-marker">
-              <span className="welcome-lamp size-2 shrink-0 rounded-full bg-marker" aria-hidden="true" />
-              {exit === 'initiate' ? 'Opening the road' : 'System ready. Three agents standing by.'}
-            </p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {agents.map((agent) => (
-                <li key={agent.id} className="flex items-start gap-2.5">
-                  <AgentCursor color={agent.color} className="w-8 shrink-0" />
-                  <div>
-                    <p className="font-display text-xl leading-tight font-bold">{agent.name}</p>
-                    <p className="text-sm leading-snug text-paper/75">{agent.role}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        {/* the sign stands at the roadside: post and lane line run to the screen's edge */}
-        <div className="welcome-sign hidden lg:flex" aria-hidden="true">
-          <img src={goodLuckSign} alt="" width="630" height="740" className="relative z-10 w-full" />
-          <div className="welcome-post" />
+          <p id="welcome-text" className="mx-auto mt-5 max-w-[44ch] font-medium text-balance">
+            Initiate, and three scripted agents build this portfolio as you scroll.
+          </p>
         </div>
       </div>
-      <div className="lane-dashes-h welcome-lane" aria-hidden="true" />
     </dialog>
   )
 }
