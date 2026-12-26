@@ -78,7 +78,7 @@ function Stretch({ i }) {
       />
 
       {!last && (
-        <OnRoad t={0.8} side={i % 2 ? 1.75 : -1.75} className="hidden w-14 lg:block">
+        <OnRoad t={0.8} side={i % 2 ? 1.75 : -1.75} className="sticker hidden w-14 overflow-visible [--cut:1.5px] lg:block">
           {i < 2 ? roadside.aloe : roadside.lamp}
         </OnRoad>
       )}
@@ -110,7 +110,7 @@ function Stop({ step, i }) {
         >
           {/* the arm that holds the board out to the road */}
           <span
-            className={`absolute hidden h-1.5 w-14 bg-ink lg:block ${onLeft ? 'left-full' : 'right-full'}`}
+            className={`absolute hidden h-1.5 w-14 bg-paper lg:block ${onLeft ? 'left-full' : 'right-full'}`}
             style={{ top: STOP_AT - 7 }}
             aria-hidden="true"
           />
@@ -148,7 +148,7 @@ function Stop({ step, i }) {
           />
         ) : (
           <div data-build="step-landmark" className="w-44 self-start sm:w-56 lg:w-full lg:max-w-80">
-            <Landmark kind={step.landmark} className="block w-full" />
+            <Landmark kind={step.landmark} className="sticker block w-full overflow-visible" />
           </div>
         )}
       </div>
@@ -164,8 +164,8 @@ export default function Roadmap() {
 
   return (
     <div className="mt-24">
-      <div data-build="road-heading" className="sheet mb-10 w-fit px-5 py-4 sm:px-7 sm:py-5">
-        <p className="mb-1 font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">The road so far</p>
+      <div data-build="road-heading" className="mb-10 w-fit text-paper">
+        <p className="mb-1 font-mono text-xs tracking-[0.18em] text-paper/75 uppercase">The road so far</p>
         <h3 className="font-display text-[clamp(32px,5vw,56px)] leading-none font-bold uppercase">From high school to college</h3>
       </div>
 

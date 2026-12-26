@@ -35,9 +35,9 @@ export function Shield({ children, className = '' }) {
 
 export function SectionTitle({ kicker, title }) {
   return (
-    <div data-build="section-title" className="sheet mb-10 w-fit px-5 py-4 sm:px-7 sm:py-5">
-      <p className="mb-2 flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-ink-soft uppercase">
-        <span className="inline-block h-1 w-8 bg-marker outline-2 -outline-offset-1 outline-ink" aria-hidden="true" />
+    <div data-build="section-title" className="mb-10 w-fit text-paper">
+      <p className="mb-2 flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-paper/75 uppercase">
+        <span className="inline-block h-1 w-8 bg-marker" aria-hidden="true" />
         {kicker}
       </p>
       <h2 className="font-display text-[clamp(48px,8vw,88px)] leading-[0.9] font-extrabold tracking-[0.01em] uppercase">
