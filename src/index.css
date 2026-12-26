@@ -29,7 +29,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-concrete);
+  background: #000;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 17px;
@@ -69,16 +69,23 @@ h1, h2, h3, h4 {
   background: repeating-linear-gradient(to right, var(--color-marker) 0 22px, transparent 22px 44px);
 }
 
-/* light and shadow of crumpled paper; see-through, so it creases whatever is under it */
+/* light and shadow of crumpled paper, on the welcome screen */
 .paper-creases {
   background: url("./assets/paper-crinkle.webp") center / cover;
 }
 
-/* a clean sheet under text, so it stays readable wherever the drawings pass behind it */
+/* a sheet of paper under longer text */
 .sheet {
-  background: rgb(251 251 248 / 0.93);
+  background: var(--color-paper);
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgb(20 24 26 / 0.18), 0 6px 18px rgb(20 24 26 / 0.1);
+}
+
+/* a white die-cut edge, like the photo stickers, so dark outlines show up on black */
+.sticker {
+  --cut: 2.5px;
+  filter:
+    drop-shadow(var(--cut) 0 0 var(--color-paper)) drop-shadow(calc(-1 * var(--cut)) 0 0 var(--color-paper))
+    drop-shadow(0 var(--cut) 0 var(--color-paper)) drop-shadow(0 calc(-1 * var(--cut)) 0 var(--color-paper));
 }
 
 /* the page stays put while the resume is open */
