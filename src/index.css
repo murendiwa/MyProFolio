@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
+/* dark glass is chosen with a class, because the page is black for everyone */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-asphalt: #202427;
   --color-concrete: #dfe2de;
@@ -24,7 +27,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -35,16 +38,6 @@ body {
   font-size: 17px;
   line-height: 1.6;
   overflow-x: hidden;
-}
-
-/* paints the phone's top safe-area band behind the sticky bar */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  background: var(--color-asphalt);
-  z-index: 60;
 }
 
 h1, h2, h3, h4 {

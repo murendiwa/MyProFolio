@@ -9,9 +9,12 @@ export function markWelcomeSeen() {
   }
 }
 
-/** Show once per browser session, and never in front of a direct link such as #contact. */
+/**
+ * The site opens straight on the hero, so visitors see who this is in the first seconds.
+ * Adding ?intro to the address brings the welcome film back, once per browser session.
+ */
 export function shouldShowWelcome(): boolean {
-  if (window.location.hash.length > 1) return false
+  if (!new URLSearchParams(window.location.search).has('intro')) return false
   if (typeof HTMLDialogElement === 'undefined') return false
   try {
     return sessionStorage.getItem(KEY) === null

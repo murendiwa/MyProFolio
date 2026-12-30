@@ -4,7 +4,7 @@ import Roadmap from "./Roadmap";
 import { Container, SectionTitle, Sign } from "./ui";
 
 const info = [
-  ["Name", site.name],
+  ["Name", `${site.name} ${site.surname}`],
   ["Origin", site.origin],
   ["Based in", site.city],
   ["Studying", "Software Development"],
@@ -85,6 +85,15 @@ export default function About() {
             </dl>
           </Sign>
         </div>
+
+        <ul data-build="about-points" className="mt-10 grid gap-6 md:grid-cols-3">
+          {site.points.map((point) => (
+            <li key={point.title} className="sheet border-t-8 border-marker p-6">
+              <h3 className="font-display text-2xl leading-tight font-bold tracking-wide uppercase">{point.title}</h3>
+              <p className="mt-2 text-ink-soft">{point.text}</p>
+            </li>
+          ))}
+        </ul>
 
         <Roadmap />
       </Container>

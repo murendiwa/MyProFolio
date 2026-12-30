@@ -3,9 +3,32 @@
 
 export const site = {
   name: 'Murendiwa',
+  surname: 'Matari',
   logo: 'MRY.',
-  title: 'Software Developer',
-  subtitle: 'Second Year Student',
+  title: 'Student Software Developer',
+
+  // The first thing visitors read: what you do, who it is for, and what they get.
+  pitch: {
+    what: 'I build web APIs and websites with C#, SQL and React.',
+    who: 'For teams taking on an intern: you get someone who tests the code, documents it and keeps learning on the job.',
+  },
+
+  // Three short answers under the story in About
+  points: [
+    {
+      title: "What I'm good at",
+      text: 'Backend APIs, relational databases and access rules. RaceDay, my biggest build, has 65 unit tests and its own CI pipeline.',
+    },
+    {
+      title: "Where I'm headed",
+      text: 'An internship where I can turn what I have learned in class into real products, and keep growing as a developer.',
+    },
+    {
+      title: 'What sets me apart',
+      text: 'I learn by building, then write down why it works. That habit of figuring things out started long before the code did.',
+    },
+  ],
+
   city: 'Pretoria, ZA',
   origin: 'Tshiozwi, Limpopo',
 
@@ -24,16 +47,15 @@ export const site = {
   },
 }
 
-// The PDF lives in the `public` folder. To update it, replace that file and keep its name.
+// Your CV. The PDF lives in the `public` folder. To update it, replace that file and keep its name.
 export const resume = {
   file: 'Murendiwa-Matari-Resume.pdf',
 }
 
-// `wideOnly` links are left out of the menu on phones, where there is no room for them.
 export const nav = [
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
-  { id: 'certifications', label: 'Certs', wideOnly: true },
-  { id: 'resume', label: 'Resume' },
+  { id: 'writing', label: 'Writing' },
+  { id: 'resume', label: 'CV' },
 ]

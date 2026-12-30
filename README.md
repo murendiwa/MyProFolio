@@ -17,30 +17,32 @@ from Limpopo to Pretoria, projects are destinations reached, and contact is the 
 
 | Section | What is there |
 | --- | --- |
-| **Welcome** | A short road animation that ends on the word "Welcome" |
-| **Home** | Who I am, at a glance |
+| **Home** | Who I am, what I build, who it is for, and my CV one slide away |
 | **About** | My story, and "The road so far": a winding road from home to high school to college. A small car drives it as you scroll and parks at where I am today |
 | **Projects** | Things I have built or designed, with links to the code where it is public |
 | **Skills** | Languages, tools and ways of working, and how far along I am with each |
-| **Certifications** | Certificates, as I earn them |
-| **Resume** | Read it on the page or download the PDF |
+| **Writing** | Short reflections on decisions in my own code |
+| **Certifications** | Certificates. The section appears once there is one to show |
+| **CV** | Slide to read it on the page, or download the PDF |
 | **Contact** | Email, GitHub and LinkedIn |
 
 ## Things to try
 
-- **Move your cursor.** The page sits on black with stardust that parts around the cursor and
-  trails behind it.
-- **Press "Initiate build"** on the welcome screen. Three agents, the Architect, the Storyteller and
-  the Artisan, put the site together in front of you as you scroll. They are a scripted animation,
-  not live AI. "Replay build" at the bottom of the page runs it again.
+- **Move your cursor.** The wind behind the page parts around it and swirls in its wake. Click an
+  empty spot to send a gust.
+- **Slide to view my CV.** Drag the thumb across, or press Enter on it.
+- **Press "Replay build"** at the bottom of the page. Three agents, the Architect, the Storyteller
+  and the Artisan, put the site together in front of you as you scroll. They are a scripted
+  animation, not live AI. Adding `?intro` to the address plays the full welcome film first.
 - **Open it on your phone.** Everything is laid out for small screens too.
 
 If your device is set to reduce motion, the animations stay still.
 
 ## Built with
 
-React, Tailwind CSS and Vite, with GSAP and Motion for the build animation. The road, landmarks and
-stardust are drawn in code. It is published with GitHub Pages: every change merged into `main` goes
+React, Tailwind CSS and Vite, with GSAP and Motion for the build animation. The road and
+landmarks are drawn in code. The wind, the slide control and the liquid glass buttons are adapted from
+[Kokonut UI](https://kokonutui.com) (MIT). It is published with GitHub Pages: every change merged into `main` goes
 live by itself.
 
 ## For developers
@@ -54,13 +56,14 @@ The words on the site live in `src/data/`:
 
 | File | What it controls |
 | --- | --- |
-| `site.js` | Name, message board phrases, contact links, menu |
+| `site.js` | Name, opening pitch, strengths, message board phrases, contact links, menu |
 | `roadmap.js` | The steps on the road, with their drawings and obstacles |
 | `projects.js` | Project cards |
 | `skills.js` | Skills and levels |
+| `posts.js` | Writing |
 | `certifications.js` | Certificates. Their files go in `public/certificates/` |
 
-To update the resume, replace `public/Murendiwa-Matari-Resume.pdf` and keep the same name.
+To update the CV, replace `public/Murendiwa-Matari-Resume.pdf` and keep the same name.
 
 `server/` holds an optional service that can stream the build animation's messages. The site works
 without it; see [its README](server/README.md).

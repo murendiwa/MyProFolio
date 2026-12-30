@@ -47,6 +47,9 @@ export function planSections(score: Score): Beat[] {
     add(details, lanes(board))
   }
 
+  const [points] = about('about-points')
+  add(points, lanes({ steps: about('about-points').map(job('architect', 'drag', 'wipe', 1, 'Setting out the strengths…')) }))
+
   // The roadmap: the Artisan lays the road while the Storyteller tells each stop
   const roads = about('step-road')
   const stops = about('step-text')
@@ -97,6 +100,13 @@ export function planSections(score: Score): Beat[] {
         { steps: bars.map(job('artisan', 'fit', 'bars', 0.35, 'Filling the skill bars…')), delay: 0.9 },
       ),
     )
+  }
+
+  // Writing: one sheet per piece
+  const writing = within('writing')
+  heading(writing, 'Opening the notebook…')
+  for (const sheet of writing('post')) {
+    add(sheet, lanes({ steps: [sheet].map(write('Setting down the lesson…', 0.8)) }))
   }
 
   // Certifications: one frame per certificate, or a single empty one

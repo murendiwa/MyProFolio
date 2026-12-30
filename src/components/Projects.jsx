@@ -1,5 +1,8 @@
+import { ArrowUpRight } from "lucide-react";
 import { projects } from "../data/projects";
 import { site } from "../data/site";
+import { GitHubIcon } from "./icons";
+import { GlassLink } from "./kokonutui/glass";
 import { Container, Plate, SectionTitle } from "./ui";
 
 function ProjectCard({ project }) {
@@ -34,7 +37,10 @@ function ProjectCard({ project }) {
         <img
           src={image}
           alt={`${title} screenshot`}
-          className="aspect-video w-full object-cover"
+          loading="lazy"
+          width="1280"
+          height="720"
+          className="aspect-video h-auto w-full border-b-4 border-ink object-cover object-top"
         />
       )}
 
@@ -51,24 +57,14 @@ function ProjectCard({ project }) {
         {(demo || github) && (
           <div className="mt-auto flex flex-wrap gap-3 pt-1">
             {demo && (
-              <a
-                href={demo}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-md border-2 border-ink bg-marker px-4 py-1.5 font-display text-lg font-bold tracking-wider uppercase hover:bg-ink hover:text-marker"
-              >
-                Live demo ➜
-              </a>
+              <GlassLink href={demo} icon={ArrowUpRight}>
+                Live site
+              </GlassLink>
             )}
             {github && (
-              <a
-                href={github}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-md border-2 border-ink px-4 py-1.5 font-display text-lg font-bold tracking-wider uppercase hover:bg-ink hover:text-paper"
-              >
-                GitHub ➜
-              </a>
+              <GlassLink href={github} icon={GitHubIcon}>
+                Code
+              </GlassLink>
             )}
           </div>
         )}
@@ -90,14 +86,9 @@ export default function Projects() {
         </div>
 
         <p data-build="more-projects" className="mt-10">
-          <a
-            href={site.contact.github}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-block border-2 border-dashed border-ink bg-paper px-5 py-2 font-display text-xl font-bold tracking-wider uppercase hover:bg-marker"
-          >
-            More destinations on GitHub ➜
-          </a>
+          <GlassLink href={site.contact.github} icon={GitHubIcon} refract className="dark">
+            More on GitHub
+          </GlassLink>
         </p>
       </Container>
     </section>

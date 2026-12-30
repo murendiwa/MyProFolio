@@ -1,24 +1,14 @@
-import { lazy, Suspense, useState } from 'react'
+import { Download, ExternalLink } from 'lucide-react'
 import { resume } from '../data/site'
+import { cvHref, SlideToCv } from './CvProvider'
+import { GlassLink } from './kokonutui/glass'
 import { Container, SectionTitle } from './ui'
 
-// The PDF reader is large, so it is only fetched when somebody opens the resume.
-const ResumeViewer = lazy(() => import('./ResumeViewer'))
-
-const href = import.meta.env.BASE_URL + resume.file
-
-const button =
-  'inline-flex cursor-pointer items-center gap-2.5 rounded-md border-2 border-ink px-5 py-2.5 font-display text-xl font-bold tracking-wider uppercase'
-
-const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'size-5', 'aria-hidden': true }
-
 export default function Resume() {
-  const [open, setOpen] = useState(false)
-
   return (
     <section id="resume" className="py-16 sm:py-24">
       <Container>
-        <SectionTitle kicker="Papers, please" title="Resume" />
+        <SectionTitle kicker="Papers, please" title="My CV" />
 
         <div
           data-build="resume-panel"
@@ -29,19 +19,13 @@ export default function Resume() {
               The whole journey on paper
             </p>
             <div data-build="resume-actions" className="mt-7 flex flex-wrap gap-3">
-              <button type="button" onClick={() => setOpen(true)} className={`${button} bg-ink text-paper hover:bg-paper hover:text-ink`}>
-                <svg {...icon}>
-                  <path d="M2 12Q12 -1 22 12Q12 25 2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                View resume
-              </button>
-              <a href={href} download={resume.file} className={`${button} hover:bg-ink hover:text-marker`}>
-                <svg {...icon}>
-                  <path d="M12 3V15M6 10L12 16L18 10M4 21H20" />
-                </svg>
+              <SlideToCv className="w-full sm:w-80" />
+              <GlassLink href={cvHref} download={resume.file} icon={Download}>
                 Download PDF
-              </a>
+              </GlassLink>
+              <GlassLink href={cvHref} target="_blank" rel="noreferrer" icon={ExternalLink}>
+                Open in a new tab
+              </GlassLink>
             </div>
           </div>
 
@@ -61,12 +45,6 @@ export default function Resume() {
           </svg>
         </div>
       </Container>
-
-      {open && (
-        <Suspense fallback={null}>
-          <ResumeViewer href={href} fileName={resume.file} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
     </section>
   )
 }

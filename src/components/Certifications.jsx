@@ -56,7 +56,10 @@ function Certificate({ certificate }) {
   )
 }
 
+// Stays off the page until there is a certificate to show.
 export default function Certifications() {
+  if (certifications.length === 0) return null
+
   return (
     <section id="certifications" className="py-16 sm:py-24">
       <Container>
@@ -65,18 +68,6 @@ export default function Certifications() {
           {certifications.map((c) => (
             <Certificate key={`${c.title}-${c.issuer}`} certificate={c} />
           ))}
-          {certifications.length === 0 && (
-            <li
-              data-build="cert-card"
-              className="sheet flex items-center gap-5 border-3 border-dashed border-ink/60 p-6 md:col-span-2 lg:col-span-3 sm:p-8"
-            >
-              <Seal className="w-14 shrink-0 opacity-50 grayscale" />
-              <div>
-                <p className="font-display text-3xl leading-none font-bold tracking-wide uppercase">This spot is reserved</p>
-                <p className="mt-2 text-ink-soft">My first certificate goes here as soon as I earn it.</p>
-              </div>
-            </li>
-          )}
         </ul>
       </Container>
     </section>
