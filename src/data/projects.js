@@ -3,6 +3,7 @@ import portfolioShot from '../assets/project-portfolio.webp'
 
 // Add a new project by adding one object to this array. The grid adapts.
 //
+//   featured  - gives the project the large panel at the top. Use it on one.
 //   context   - where the project came from (module, class, personal...)
 //   status    - short label such as "In progress" or "Delivered"
 //   image     - optional screenshot (import it, or use a /public path).
@@ -12,6 +13,7 @@ import portfolioShot from '../assets/project-portfolio.webp'
 export const projects = [
   {
     title: 'RaceDay API',
+    featured: true,
     context: 'Programming module · POE Part 2',
     status: 'Delivered',
     description:
@@ -43,7 +45,7 @@ export const projects = [
     context: 'Professional project',
     status: 'Live',
     description:
-      'The site you are on, designed as a road trip from Limpopo to Pretoria. The road, the landmarks and the wind are drawn in code, and every change to the main branch publishes itself.',
+      'The site you are on. The wind behind it is drawn in code and moves around your cursor, and every change to the main branch publishes itself.',
     tags: ['React', 'Tailwind CSS', 'Vite'],
     image: portfolioShot,
     github: 'https://github.com/murendiwa/MyProFolio',

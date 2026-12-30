@@ -5,14 +5,12 @@ import Contact from './components/Contact'
 import { CvProvider } from './components/CvProvider'
 import Footer from './components/Footer'
 import Hero from './components/Hero'
+import FlowField from './components/kokonutui/flow-field'
 import Navbar from './components/Navbar'
 import Projects from './components/Projects'
 import Resume from './components/Resume'
-import RoadRail from './components/RoadRail'
 import Skills from './components/Skills'
-import FlowField from './components/kokonutui/flow-field'
 import Writing from './components/Writing'
-import ExperienceGate from './experience/ExperienceGate'
 
 export default function App() {
   // The sections do not exist yet when the browser looks for the #section in a direct link
@@ -23,26 +21,22 @@ export default function App() {
 
   return (
     <CvProvider>
-      <ExperienceGate />
-      {/* the wind behind everything */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10 bg-black">
-        <FlowField className="text-paper/55" />
+      {/* the wind. It shows wherever a band has no colour of its own */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10 bg-bloom">
+        <FlowField className="text-white" density={1.4} />
       </div>
-      <RoadRail />
-      <div className="lg:pl-5">
-        <Navbar />
-        <main>
-          <Hero />
-          <About />
-          <Projects />
-          <Skills />
-          <Writing />
-          <Certifications />
-          <Resume />
-          <Contact />
-        </main>
-        <Footer />
-      </div>
+      <Navbar />
+      <main>
+        <Hero />
+        <About />
+        <Projects />
+        <Skills />
+        <Writing />
+        <Certifications />
+        <Resume />
+        <Contact />
+      </main>
+      <Footer />
     </CvProvider>
   )
 }

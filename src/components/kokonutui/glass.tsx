@@ -6,7 +6,7 @@ import { type GlassIcon, linkProps, Pane, useRimLight } from './liquid-glass-but
 // Plain links, buttons and a nav bar cut from the same glass as LiquidGlassButton.
 
 const shape =
-  'relative inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[24px] px-5 whitespace-nowrap select-none font-display text-lg font-semibold tracking-wider text-neutral-950 uppercase dark:text-white'
+  'relative inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[24px] px-5 whitespace-nowrap select-none font-display text-[17px] font-semibold text-ink dark:text-white'
 
 /** The label sits above the pane and darkens a little under the pointer. */
 const face =
@@ -69,7 +69,7 @@ export function GlassNav({ links, active, className }: { links: { id: string; la
               <motion.span
                 aria-hidden="true"
                 layoutId="nav-highlight"
-                className="absolute inset-0 bg-white/15"
+                className="absolute inset-0 bg-ink/10"
                 style={{ borderRadius: 20 }}
                 transition={reduce ? { duration: 0 } : { type: 'spring', visualDuration: 0.25, bounce: 0.15 }}
               />
@@ -79,8 +79,7 @@ export function GlassNav({ links, active, className }: { links: { id: string; la
               aria-current={active === l.id ? 'true' : undefined}
               onPointerEnter={() => setHovered(l.id)}
               className={cn(
-                'relative flex h-full items-center rounded-[20px] px-4 font-display text-lg font-semibold tracking-wider uppercase',
-                active === l.id ? 'text-marker' : 'text-white',
+                'relative flex h-full items-center rounded-[20px] px-4 font-display text-[17px] font-semibold text-ink',
               )}
             >
               {l.label}

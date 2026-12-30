@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src/experience", "src/components/kokonutui", "src/lib"]
+  "include": ["src/components/kokonutui", "src/lib"]
 }

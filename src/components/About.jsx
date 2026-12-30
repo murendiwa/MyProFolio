@@ -1,102 +1,61 @@
-import sleepingSign from "../assets/sign-sleeping-red.webp";
-import { site } from "../data/site";
-import Roadmap from "./Roadmap";
-import { Container, SectionTitle, Sign } from "./ui";
-
-const info = [
-  ["Name", `${site.name} ${site.surname}`],
-  ["Origin", site.origin],
-  ["Based in", site.city],
-  ["Studying", "Software Development"],
-  ["Year", "2nd Year"],
-  ["Vibes", "Music · Code · Life"],
-];
+import { journey } from '../data/journey'
+import { site } from '../data/site'
+import { Band, Title } from './ui'
 
 export default function About() {
   return (
-    <section id="about" className="py-16 sm:py-24">
-      <Container>
-        <SectionTitle kicker="Who's driving" title="About me" />
-
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-          {/* personal first, professional last */}
-          <div
-            data-build="about-text"
-            className="sheet max-w-[66ch] space-y-5 p-5 text-lg text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink sm:p-7">
-            <p className="text-2xl leading-snug text-ink sm:text-[28px]">
-              I'm <strong>{site.name}</strong>, from{" "}
-              <strong>Limpopo, Louis Trichardt</strong>
-            </p>
-            <p>
-              Growing up there meant finding my own way, making do with what I
-              had and figuring things out as I went. That habit never left me.
-            </p>
-            <div className="flex items-center gap-5 sm:gap-7">
-              <p className="min-w-0 flex-1">
-                <strong>I'm a big music lover.</strong> Especially those
-                late-night listening sessions hit different. Good beats in my
-                ears and a mind that always wants to build something.
-              </p>
-              <img
-                data-build="about-sign"
-                src={sleepingSign}
-                alt="Road sign of a stick figure fast asleep"
-                width="670"
-                height="619"
-                loading="lazy"
-                className="w-28 shrink-0 -rotate-6 sm:w-40"
-              />
-            </div>
-            <p>
-              Somewhere between the beats and the books, code became the way I
-              build. Today I'm a{" "}
-              <strong>second-year Software Development student</strong> in{" "}
-              <strong>Pretoria</strong>, learning databases, systems design and
-              security by making real things. When I code I move with intention.
-            </p>
-          </div>
-
-          <Sign data-build="about-details" tone="service" className="self-start p-7">
-            <p className="mb-4 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase">
-              <span aria-hidden="true">ℹ</span> Driver details
-            </p>
-            <dl>
-              {info.map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex items-baseline justify-between gap-4 border-t border-paper/30 py-2.5"
-                >
-                  <dt className="font-mono text-[11px] tracking-[0.16em] text-paper/70 uppercase">
-                    {label}
-                  </dt>
-                  <dd className="text-right font-display text-xl font-semibold tracking-wide uppercase">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-              <div className="flex items-center justify-between gap-4 border-t border-paper/30 pt-3">
-                <dt className="font-mono text-[11px] tracking-[0.16em] text-paper/70 uppercase">
-                  Status
-                </dt>
-                <dd className="flex items-center gap-2 rounded-sm bg-marker px-2 py-0.5 font-display text-lg font-bold tracking-wide text-ink uppercase">
-                  Open to internships
-                </dd>
-              </div>
-            </dl>
-          </Sign>
+    <Band id="about">
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+        <Title>I come from a place where you figure things out.</Title>
+        <div className="max-w-[60ch] space-y-5 text-lg text-ink-soft lg:pt-2">
+          <p>
+            I'm {site.name}, from Louis Trichardt in Limpopo. Growing up there meant finding my own way and making do
+            with what I had. That habit never left me.
+          </p>
+          <p>
+            I'm also a big music lover. Late-night listening sessions hit different: good beats in my ears and a mind
+            that always wants to build something.
+          </p>
+          <p>
+            Somewhere between the beats and the books, code became the way I build. Today I'm a second-year Software
+            Development student in Pretoria, learning databases, systems design and security by making real things.
+          </p>
         </div>
+      </div>
 
-        <ul data-build="about-points" className="mt-10 grid gap-6 md:grid-cols-3">
-          {site.points.map((point) => (
-            <li key={point.title} className="sheet border-t-8 border-marker p-6">
-              <h3 className="font-display text-2xl leading-tight font-bold tracking-wide uppercase">{point.title}</h3>
-              <p className="mt-2 text-ink-soft">{point.text}</p>
+      <ul className="mt-16 grid gap-10 sm:mt-24 md:grid-cols-3">
+        {site.points.map((point) => (
+          <li key={point.title}>
+            <h3 className="text-2xl leading-tight font-bold">{point.title}</h3>
+            <p className="mt-2 text-ink-soft">{point.text}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-16 rounded-[36px] bg-petal p-7 sm:mt-24 sm:p-12">
+        <h3 className="text-3xl leading-tight font-bold tracking-[-0.01em]">How I got here</h3>
+        {/* one line through every stop: across on wide screens, down on phones */}
+        <ol className="mt-9 grid gap-9 lg:grid-cols-4 lg:gap-0">
+          {journey.map((step, i) => (
+            <li
+              key={step.title}
+              className={`relative pl-9 lg:pt-9 lg:pr-7 lg:pl-0 ${
+                i < journey.length - 1
+                  ? 'before:absolute before:top-3 before:-bottom-12 before:left-[7px] before:w-0.5 before:bg-bloom lg:before:inset-x-0 lg:before:top-[7px] lg:before:bottom-auto lg:before:h-0.5 lg:before:w-auto'
+                  : ''
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-1.5 left-0 size-4 rounded-full lg:top-0 ${step.current ? 'bg-leaf ring-4 ring-ink' : 'bg-ink'}`}
+              />
+              <h4 className="font-display text-xl leading-tight font-bold">{step.title}</h4>
+              <p className="mt-2 text-[16px] leading-normal text-ink-soft">{step.text}</p>
+              {step.current && <p className="mt-2 font-semibold">I am here now.</p>}
             </li>
           ))}
-        </ul>
-
-        <Roadmap />
-      </Container>
-    </section>
-  );
+        </ol>
+      </div>
+    </Band>
+  )
 }

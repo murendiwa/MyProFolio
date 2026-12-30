@@ -3,13 +3,12 @@ import { nav, resume, site } from '../data/site'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { cvHref } from './CvProvider'
 import { GitHubIcon, LinkedInIcon } from './icons'
-import { GlassNav } from './kokonutui/glass'
+import { GlassLink, GlassNav } from './kokonutui/glass'
 import LiquidGlassButton from './kokonutui/liquid-glass-button'
-import { Container, Shield } from './ui'
+import { Container } from './ui'
 
 // 'home' and 'contact' have no link in the bar, but tracking them clears the highlight there
 const ids = ['home', ...nav.map((l) => l.id), 'contact']
-const logo = site.logo.replace('.', '')
 const { email, github, linkedin } = site.contact
 
 const icons = { about: User, projects: FolderGit2, skills: Wrench, writing: PenLine, resume: FileText }
@@ -26,22 +25,20 @@ const menuActions = [
   { id: 'contact', label: 'Contact', icon: MessageCircle, href: '#contact' },
 ]
 
-const glass = 'dark font-display text-lg font-semibold tracking-wider uppercase [&_button]:uppercase'
-
 export default function Navbar() {
   const active = useActiveSection(ids)
 
   return (
-    <header className="pointer-events-none sticky top-[env(safe-area-inset-top,0px)] z-50 py-3">
+    <header className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top,0px)] z-50 py-3">
       <Container>
         <nav className="flex items-center justify-between gap-3 *:pointer-events-auto" aria-label="Main">
-          <a href="#home" aria-label={`${logo}, top of page`}>
-            <Shield className="text-2xl">{logo}</Shield>
-          </a>
-          <div data-build="nav" className="flex items-center gap-3">
-            <GlassNav links={nav} active={active} className="dark hidden md:block" />
-            <LiquidGlassButton label="Contact" icon={MessageCircle} actions={contactActions} align="end" menuWidth={220} className={`${glass} max-md:hidden`} />
-            <LiquidGlassButton label="Menu" icon={Menu} actions={menuActions} align="end" menuWidth={220} className={`${glass} md:hidden`} />
+          <GlassLink href="#home" refract aria-label={`${site.logo}, top of page`} className="text-xl font-extrabold">
+            {site.logo}
+          </GlassLink>
+          <div className="flex items-center gap-3">
+            <GlassNav links={nav} active={active} className="hidden md:block" />
+            <LiquidGlassButton label="Contact" icon={MessageCircle} actions={contactActions} align="end" menuWidth={220} className="max-md:hidden" />
+            <LiquidGlassButton label="Menu" icon={Menu} actions={menuActions} align="end" menuWidth={220} className="md:hidden" />
           </div>
         </nav>
       </Container>

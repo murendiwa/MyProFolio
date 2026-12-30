@@ -580,7 +580,7 @@ export default function LiquidGlassButton({
     <div
       {...props}
       className={cn(
-        "relative inline-flex h-12 select-none font-medium text-[15px] text-neutral-950 dark:text-white",
+        "relative inline-flex h-12 select-none font-display font-semibold text-[17px] text-ink dark:text-white",
         open && "z-10",
         className
       )}

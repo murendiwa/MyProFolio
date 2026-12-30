@@ -4,7 +4,7 @@
 export const site = {
   name: 'Murendiwa',
   surname: 'Matari',
-  logo: 'MRY.',
+  logo: 'MRY',
   title: 'Student Software Developer',
 
   // The first thing visitors read: what you do, who it is for, and what they get.
@@ -30,15 +30,6 @@ export const site = {
   ],
 
   city: 'Pretoria, ZA',
-  origin: 'Tshiozwi, Limpopo',
-
-  // Phrases for the typing effect in the hero
-  typing: [
-    'Building the future, one line at a time',
-    'From 0 to 1.',
-    'Code. Music. Life.',
-    'Wake up, Code, Sleep, Repeat .',
-  ],
 
   contact: {
     email: 'murendiwamatari@gmail.com',

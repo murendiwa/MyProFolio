@@ -9,7 +9,7 @@
  * @website: https://kokonutui.com
  * @github: https://github.com/kokonut-labs/kokonutui
  *
- * Changed for this site: road sign colours, CV wording and a keyboard hint you can set.
+ * Changed for this site: this site's colours, CV wording and a keyboard hint you can set.
  */
 
 import { ArrowRight, Check } from "lucide-react";
@@ -309,7 +309,7 @@ export default function SlideToConfirm({
       <motion.div
         className={cn(
           "relative overflow-hidden rounded-full border",
-          "border-paper/40 bg-asphalt",
+          "border-ink bg-ink",
           disabled && "opacity-50"
         )}
         ref={trackRef}
@@ -320,7 +320,7 @@ export default function SlideToConfirm({
             centers and reads as centered. */}
         <motion.span
           aria-hidden
-          className="absolute inset-0 flex items-center justify-center whitespace-nowrap pl-6 font-display font-semibold text-xl text-paper tracking-wider uppercase"
+          className="absolute inset-0 flex items-center justify-center whitespace-nowrap pl-6 font-display font-semibold text-lg text-white"
           style={{ opacity: labelOpacity }}
         >
           {label}
@@ -333,8 +333,8 @@ export default function SlideToConfirm({
           className={cn(
             "absolute inset-0 transition-colors duration-300 ease-out motion-reduce:transition-none",
             done
-              ? "bg-paper"
-              : "bg-marker"
+              ? "bg-white"
+              : "bg-leaf"
           )}
           style={{ clipPath: fillClip, opacity: fillOpacity }}
         >
@@ -342,7 +342,7 @@ export default function SlideToConfirm({
             <motion.span
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               className={cn(
-                "absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap font-display font-semibold text-ink text-xl tracking-wider uppercase",
+                "absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap font-display font-semibold text-ink text-lg",
                 phase === "idle" || phase === "dragging" ? "pl-6" : "pr-6"
               )}
               exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
@@ -364,8 +364,8 @@ export default function SlideToConfirm({
           aria-label={`${label}. ${keyboardHint}`}
           className={cn(
             "absolute flex touch-none items-center justify-center rounded-full outline-none",
-            "bg-marker text-ink shadow-[0_1px_2px_rgb(0_0_0/0.3),0_0_0_1.5px_var(--color-ink)]",
-            "focus-visible:ring-3 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-asphalt",
+            "bg-leaf text-ink shadow-[0_1px_2px_rgb(0_0_0/0.3),0_0_0_1.5px_var(--color-ink)]",
+            "focus-visible:ring-3 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink",
             phase === "idle" && !disabled && "cursor-grab",
             phase === "dragging" && "cursor-grabbing"
           )}
@@ -396,7 +396,7 @@ export default function SlideToConfirm({
             <Check
               aria-hidden
               className={cn(
-                "absolute inset-0 size-5 text-sign transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-none",
+                "absolute inset-0 size-5 text-ink transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-none",
                 done ? "scale-100 opacity-100" : "scale-50 opacity-0 blur-[2px]"
               )}
               strokeWidth={2.5}

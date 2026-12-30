@@ -1,75 +1,39 @@
+import { ArrowUpRight, FileText } from 'lucide-react'
 import { certifications } from '../data/certifications'
-import { Container, Plate, SectionTitle } from './ui'
-
-const Seal = ({ className = '' }) => (
-  <svg viewBox="0 0 64 84" className={className} aria-hidden="true">
-    <path d="M18 46L10 80L24 72L32 82L40 72L54 80L46 46Z" fill="var(--color-sign)" stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round" />
-    <path
-      d="M32 3l7 5l9-1l3 8l8 4l-1 9l4 8l-6 7l-1 9l-9 2l-6 6l-8-3l-8 3l-6-6l-9-2l-1-9l-6-7l4-8l-1-9l8-4l3-8l9 1z"
-      fill="var(--color-marker)"
-      stroke="var(--color-ink)"
-      strokeWidth="3"
-      strokeLinejoin="round"
-    />
-    <path d="M22 31l7 7l13-14" fill="none" stroke="var(--color-ink)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const button = 'rounded-md border-2 border-ink px-4 py-1.5 font-display text-lg font-bold tracking-wider uppercase'
-
-function Certificate({ certificate }) {
-  const { title, issuer, date, file, link, skills } = certificate
-  return (
-    <li data-build="cert-card" className="flex flex-col rounded-xl border-4 border-ink bg-paper p-5">
-      <div className="flex items-start gap-4">
-        <Seal className="w-12 shrink-0" />
-        <div className="min-w-0">
-          <h3 className="font-display text-3xl leading-none font-extrabold tracking-wide uppercase">{title}</h3>
-          <p className="mt-2 text-ink-soft">
-            {issuer}
-            {date && `, ${date}`}
-          </p>
-        </div>
-      </div>
-      {skills?.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-1.5">
-          {skills.map((s) => (
-            <Plate key={s}>{s}</Plate>
-          ))}
-        </ul>
-      )}
-      {(file || link) && (
-        <div className="mt-auto flex flex-wrap gap-3 pt-5">
-          {file && (
-            <a href={import.meta.env.BASE_URL + file} target="_blank" rel="noreferrer" className={`${button} bg-marker hover:bg-ink hover:text-marker`}>
-              View certificate
-            </a>
-          )}
-          {link && (
-            <a href={link} target="_blank" rel="noreferrer" className={`${button} hover:bg-ink hover:text-paper`}>
-              Verify
-            </a>
-          )}
-        </div>
-      )}
-    </li>
-  )
-}
+import { GlassLink } from './kokonutui/glass'
+import { Band, Title } from './ui'
 
 // Stays off the page until there is a certificate to show.
 export default function Certifications() {
   if (certifications.length === 0) return null
 
   return (
-    <section id="certifications" className="py-16 sm:py-24">
-      <Container>
-        <SectionTitle kicker="Licensed to build" title="Certifications" />
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {certifications.map((c) => (
-            <Certificate key={`${c.title}-${c.issuer}`} certificate={c} />
-          ))}
-        </ul>
-      </Container>
-    </section>
+    <Band id="certifications" tone="petal">
+      <Title>Certificates</Title>
+      <ul className="mt-10 grid gap-10 md:grid-cols-2">
+        {certifications.map(({ title, issuer, date, file, link, skills }) => (
+          <li key={`${title}-${issuer}`}>
+            <h3 className="text-2xl leading-tight font-bold">{title}</h3>
+            <p className="mt-1 text-ink-soft">
+              {issuer}
+              {date && `, ${date}`}
+            </p>
+            {skills?.length > 0 && <p className="mt-2 text-[15px] font-medium">{skills.join(', ')}</p>}
+            <div className="mt-4 flex flex-wrap gap-3">
+              {file && (
+                <GlassLink href={import.meta.env.BASE_URL + file} icon={FileText}>
+                  View certificate
+                </GlassLink>
+              )}
+              {link && (
+                <GlassLink href={link} icon={ArrowUpRight}>
+                  Verify
+                </GlassLink>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Band>
   )
 }

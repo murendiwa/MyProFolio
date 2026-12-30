@@ -15,7 +15,7 @@ async function drawPages(pdf, holder, cancelled) {
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(viewport.width)
     canvas.height = Math.round(viewport.height)
-    canvas.className = 'mb-4 block w-full bg-paper shadow-lg'
+    canvas.className = 'mb-4 block w-full rounded-lg bg-white'
     await page.render({ canvas, viewport }).promise
     if (cancelled()) return
     holder.append(canvas)
@@ -62,24 +62,24 @@ export default function ResumeViewer({ href, fileName, onClose }) {
     <dialog
       ref={dialogRef}
       aria-label="CV"
-      className="fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none flex-col bg-asphalt text-paper backdrop:bg-ink/75 open:flex sm:h-[94dvh] sm:w-[min(920px,94vw)] sm:rounded-xl sm:border-4 sm:border-ink"
+      className="fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none flex-col bg-white text-ink backdrop:bg-ink/70 open:flex sm:h-[94dvh] sm:w-[min(920px,94vw)] sm:rounded-[32px]"
       onCancel={(e) => {
         e.preventDefault()
         onClose()
       }}
       onClick={(e) => e.target === dialogRef.current && onClose()}
     >
-      <div className="flex items-center gap-2 border-b-4 border-marker px-4 pt-[max(12px,env(safe-area-inset-top,0px))] pb-3 sm:gap-3">
-        <h2 className="mr-auto font-display text-2xl leading-none font-extrabold tracking-wide uppercase">My CV</h2>
-        <GlassLink href={href} download={fileName} className="dark">
+      <div className="flex items-center gap-2 px-4 pt-[max(12px,env(safe-area-inset-top,0px))] pb-3 sm:gap-3">
+        <h2 className="mr-auto font-display text-2xl leading-none font-bold">My CV</h2>
+        <GlassLink href={href} download={fileName}>
           Download
         </GlassLink>
-        <GlassButton onClick={onClose} className="dark">
+        <GlassButton onClick={onClose}>
           Close
         </GlassButton>
       </div>
       {/* focusable, so the arrow keys can scroll it */}
-      <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-concrete p-3 text-ink sm:p-6" tabIndex={0} role="region" aria-label="CV pages">
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-petal p-3 text-ink sm:p-6" tabIndex={0} role="region" aria-label="CV pages">
         {state !== 'ready' && (
           <p role="status" className="py-10 text-center">
             {state === 'loading' ? (
