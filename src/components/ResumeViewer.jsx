@@ -1,11 +1,9 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { GlassButton, GlassLink } from './kokonutui/glass'
 
 GlobalWorkerOptions.workerSrc = workerUrl
-
-const button =
-  'cursor-pointer rounded-md border-2 border-paper px-3 py-1 font-display text-lg font-bold tracking-wider uppercase hover:bg-paper hover:text-ink sm:px-4'
 
 /** Draws every page to fit the width, twice as sharp as needed so it can be pinched larger. */
 async function drawPages(pdf, holder, cancelled) {
@@ -17,7 +15,7 @@ async function drawPages(pdf, holder, cancelled) {
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(viewport.width)
     canvas.height = Math.round(viewport.height)
-    canvas.className = 'mb-4 block w-full bg-paper shadow-lg'
+    canvas.className = 'mb-4 block w-full rounded-lg bg-white'
     await page.render({ canvas, viewport }).promise
     if (cancelled()) return
     holder.append(canvas)
@@ -63,32 +61,32 @@ export default function ResumeViewer({ href, fileName, onClose }) {
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Resume"
-      className="fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none flex-col bg-asphalt text-paper backdrop:bg-ink/75 open:flex sm:h-[94dvh] sm:w-[min(920px,94vw)] sm:rounded-xl sm:border-4 sm:border-ink"
+      aria-label="CV"
+      className="fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none flex-col bg-white text-ink backdrop:bg-ink/70 open:flex sm:h-[94dvh] sm:w-[min(920px,94vw)] sm:rounded-[32px]"
       onCancel={(e) => {
         e.preventDefault()
         onClose()
       }}
       onClick={(e) => e.target === dialogRef.current && onClose()}
     >
-      <div className="flex items-center gap-2 border-b-4 border-marker px-4 pt-[max(12px,env(safe-area-inset-top,0px))] pb-3 sm:gap-3">
-        <h2 className="mr-auto font-display text-2xl leading-none font-extrabold tracking-wide uppercase">Resume</h2>
-        <a href={href} download={fileName} className={button}>
+      <div className="flex items-center gap-2 px-4 pt-[max(12px,env(safe-area-inset-top,0px))] pb-3 sm:gap-3">
+        <h2 className="mr-auto font-display text-2xl leading-none font-bold">My CV</h2>
+        <GlassLink href={href} download={fileName}>
           Download
-        </a>
-        <button type="button" onClick={onClose} className={button}>
+        </GlassLink>
+        <GlassButton onClick={onClose}>
           Close
-        </button>
+        </GlassButton>
       </div>
       {/* focusable, so the arrow keys can scroll it */}
-      <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-concrete p-3 text-ink sm:p-6" tabIndex={0} role="region" aria-label="Resume pages">
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-petal p-3 text-ink sm:p-6" tabIndex={0} role="region" aria-label="CV pages">
         {state !== 'ready' && (
           <p role="status" className="py-10 text-center">
             {state === 'loading' ? (
-              'Opening the resume…'
+              'Opening the CV…'
             ) : (
               <>
-                The resume could not be shown here.{' '}
+                The CV could not be shown here.{' '}
                 <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-4">
                   Open the PDF instead
                 </a>
@@ -96,7 +94,7 @@ export default function ResumeViewer({ href, fileName, onClose }) {
             )}
           </p>
         )}
-        <div ref={pagesRef} role="img" aria-label="Pages of the resume. Download the PDF for a version with selectable text." />
+        <div ref={pagesRef} role="img" aria-label="Pages of the CV. Download the PDF for a version with selectable text." />
       </div>
     </dialog>
   )

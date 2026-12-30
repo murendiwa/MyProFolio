@@ -1,20 +1,19 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
-@theme {
-  --color-asphalt: #202427;
-  --color-concrete: #dfe2de;
-  --color-sign: #00663f;
-  --color-sign-deep: #00472c;
-  --color-paper: #fbfbf8;
-  --color-marker: #ffc20e;
-  --color-service: #0b4f9c;
-  --color-storyteller: #7a3fb0; /* used only by the Storyteller agent */
-  --color-ink: #14181a;
-  --color-ink-soft: #46504f;
+/* dark glass is chosen with a class, because the page has one look for everyone */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-sans: "Barlow", system-ui, sans-serif;
+/* Jacaranda season in Pretoria: blossom, its shade, night, and one new leaf. */
+@theme {
+  --color-bloom: #a397f4;
+  --color-petal: #ebe8fd;
+  --color-ink: #17123a;
+  --color-ink-soft: #4c4770;
+  --color-leaf: #d3f36b;
+
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-sans: "Funnel Sans", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
 }
 
@@ -24,88 +23,41 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 40px;
 }
 
 body {
   margin: 0;
-  background: #000;
+  background: var(--color-bloom);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* paints the phone's top safe-area band behind the sticky bar */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  background: var(--color-asphalt);
-  z-index: 60;
-}
-
-h1, h2, h3, h4 {
+h1, h2, h3 {
+  font-family: var(--font-display);
   text-wrap: balance;
 }
 
+p {
+  text-wrap: pretty;
+}
+
 ::selection {
-  background: var(--color-marker);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-leaf);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-marker);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
 }
 
-/* dashed lane marking, reused by the road rail, roadmap and footer */
-.lane-dashes-v {
-  background: repeating-linear-gradient(to bottom, var(--color-marker) 0 14px, transparent 14px 28px);
-}
-.lane-dashes-h {
-  background: repeating-linear-gradient(to right, var(--color-marker) 0 22px, transparent 22px 44px);
-}
-
-/* light and shadow of crumpled paper, on the welcome screen */
-.paper-creases {
-  background: url("./assets/paper-crinkle.webp") center / cover;
-}
-
-/* a sheet of paper under longer text */
-.sheet {
-  background: var(--color-paper);
-  border-radius: 10px;
-}
-
-/* a white die-cut edge, like the photo stickers, so dark outlines show up on black */
-.sticker {
-  --cut: 2.5px;
-  filter:
-    drop-shadow(var(--cut) 0 0 var(--color-paper)) drop-shadow(calc(-1 * var(--cut)) 0 0 var(--color-paper))
-    drop-shadow(0 var(--cut) 0 var(--color-paper)) drop-shadow(0 calc(-1 * var(--cut)) 0 var(--color-paper));
-}
-
-/* the page stays put while the resume is open */
+/* the page stays put while the CV is open */
 html.viewer-open {
   overflow: hidden;
-}
-
-/* pedestrian crossing at each stop on the roadmap */
-.zebra {
-  background: repeating-linear-gradient(to right, var(--color-paper) 0 12%, transparent 12% 22%);
-}
-
-/* the car waits until the road it drives on has been built */
-html.stage-on .road-car {
-  visibility: hidden;
-}
-
-@keyframes vms-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

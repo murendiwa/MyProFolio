@@ -1,61 +1,30 @@
-
 export function Container({ className = '', children }) {
   return (
     <div
-      className={`mx-auto w-full max-w-290 pr-[max(16px,env(safe-area-inset-right,0px))] pl-[max(16px,env(safe-area-inset-left,0px))] ${className}`}
+      className={`mx-auto w-full max-w-300 pr-[max(20px,env(safe-area-inset-right,0px))] pl-[max(20px,env(safe-area-inset-left,0px))] ${className}`}
     >
       {children}
     </div>
   )
 }
 
-// A freeway-style sign: green panel with a white inner border.
-export function Sign({ as: Tag = 'div', tone = 'sign', className = '', children, ...rest }) {
-  const bg = tone === 'service' ? 'bg-service' : 'bg-sign'
+const tones = {
+  // open sky: the wind shows through
+  sky: '',
+  white: 'bg-white',
+  petal: 'bg-petal',
+  ink: 'bg-ink text-white',
+}
+
+/** A full-width band. Solid bands slide over the wind, sky bands let it through. */
+export function Band({ id, tone = 'white', className = '', children }) {
   return (
-    <Tag
-      {...rest}
-      className={`relative rounded-xl text-paper ${bg} before:pointer-events-none before:absolute before:inset-2 before:rounded-lg before:border-2 before:border-paper/90 before:content-[''] ${className}`}
-    >
-      <div className="relative">{children}</div>
-    </Tag>
+    <section id={id} className={`${tones[tone]} py-20 sm:py-28 ${className}`}>
+      <Container>{children}</Container>
+    </section>
   )
 }
 
-// Yellow route marker, like the "N1" shield on a highway.
-export function Shield({ children, className = '' }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-md border-2 border-ink bg-marker px-2 py-px font-display text-lg leading-tight font-extrabold tracking-wide text-ink ${className}`}
-    >
-      {children}
-    </span>
-  )
-}
-
-export function SectionTitle({ kicker, title }) {
-  return (
-    <div data-build="section-title" className="mb-10 w-fit text-paper">
-      <p className="mb-2 flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-paper/75 uppercase">
-        <span className="inline-block h-1 w-8 bg-marker" aria-hidden="true" />
-        {kicker}
-      </p>
-      <h2 className="font-display text-[clamp(48px,8vw,88px)] leading-[0.9] font-extrabold tracking-[0.01em] uppercase">
-        {title}
-      </h2>
-    </div>
-  )
-}
-
-// Small plate used for tech tags.
-export function Plate({ children, tone = 'light' }) {
-  const styles =
-    tone === 'dark'
-      ? 'border-paper/60 text-paper'
-      : 'border-ink/70 text-ink'
-  return (
-    <li className={`border-2 px-1.5 py-px font-mono text-[11px] tracking-wider uppercase ${styles}`}>
-      {children}
-    </li>
-  )
+export function Title({ children, className = '' }) {
+  return <h2 className={`text-[clamp(38px,5.6vw,68px)] leading-[1.02] font-bold tracking-[-0.02em] ${className}`}>{children}</h2>
 }
